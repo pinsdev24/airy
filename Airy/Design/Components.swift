@@ -200,6 +200,7 @@ struct HeaderTotal: View {
                 .contentTransition(.numericText())
             Text(caption).font(.caption).foregroundStyle(.secondary)
         }
+        .fixedSize()
     }
 }
 

@@ -19,7 +19,7 @@ struct SpaceMapView: View {
                 VStack(spacing: 0) {
                     ToolHeader(destination: .spaceMap,
                                subtitle: model.display(root.path) + (model.spaceMapDate.map { ", measured \($0.shortRelative)" } ?? "")) {
-                        HStack(spacing: Theme.Space.xl) {
+                        HStack(spacing: Theme.Space.l) {
                             HeaderTotal(bytes: root.bytes, caption: "in this folder")
                             HStack(spacing: Theme.Space.s) {
                                 ChangeFolderButton(destination: .spaceMap, current: root.path) { .spaceMap($0) }
@@ -291,6 +291,7 @@ private struct Sunburst: View {
                         .font(.title3).foregroundStyle(focus?.color ?? Destination.spaceMap.tint)
                     Text(shown.name).font(.headline).lineLimit(2).multilineTextAlignment(.center)
                     Text(shown.bytes.sizeText).font(Theme.display(24)).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.6)
                     if focus != nil, node.bytes > 0 {
                         Text("\(Self.percent(shown.bytes, of: node.bytes)) of \(node.name)")
                             .font(.caption).foregroundStyle(.secondary)

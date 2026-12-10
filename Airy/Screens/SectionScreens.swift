@@ -27,7 +27,7 @@ struct ToolScreen<Actions: View, Results: View>: View {
             } else if hasScanned {
                 VStack(spacing: 0) {
                     ToolHeader(destination: destination, subtitle: subtitle) {
-                        HStack(spacing: Theme.Space.xl) {
+                        HStack(spacing: Theme.Space.l) {
                             HeaderTotal(bytes: total, caption: totalCaption)
                             actions
                         }

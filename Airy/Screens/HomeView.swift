@@ -307,8 +307,12 @@ private struct HomeResults: View {
                             Text("Caches, old logs, build data and app leftovers")
                                 .font(.caption).foregroundStyle(.secondary)
                         } else if report.junk != nil {
-                            Label("Junk cleaned", systemImage: "checkmark.seal.fill")
-                                .font(.callout.weight(.semibold)).foregroundStyle(Theme.safe)
+                            Label {
+                                Text("Junk cleaned")
+                            } icon: {
+                                Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.safe)
+                            }
+                            .font(.callout.weight(.semibold))
                                 .padding(.horizontal, 14).padding(.vertical, 8)
                                 .glass(cornerRadius: 100)
                         }
