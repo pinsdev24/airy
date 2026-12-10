@@ -45,4 +45,11 @@ public enum PathSafety {
         }
         return false
     }
+
+    /// `~/Downloads/file` for paths in the home folder, the full path otherwise, with unsafe characters replaced.
+    public static func displayPath(_ path: String, home: String) -> String {
+        if path == home { return "~/" }
+        let shown = isInside(home, path) ? "~" + String(path.dropFirst(home.count)) : path
+        return CleanupTarget.safeLabel(shown)
+    }
 }

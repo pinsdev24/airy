@@ -1,0 +1,71 @@
+import Foundation
+
+/// Everything the latest scans found. The UI shows it and sends back IDs; cleanup resolves them here.
+public struct ScanReport: Sendable {
+    public var junk: ScanSection<CleanupTarget>?
+    public var large: ScanSection<CleanupTarget>?
+    public var largeFolder: String?
+    public var duplicates: ScanSection<DuplicateGroup>?
+    public var duplicateFolder: String?
+    public var apps: ScanSection<InstalledApp>?
+    /// Caches of apps that are no longer installed.
+    public var leftovers: [CleanupTarget] = []
+
+    public init() {}
+
+    /// Every item that can be chosen for cleanup, by ID.
+    public var targets: [UUID: CleanupTarget] {
+        var all: [CleanupTarget] = leftovers
+        all += junk?.items ?? []
+        all += large?.items ?? []
+        all += duplicates?.items.flatMap(\.copies) ?? []
+        all += apps?.items.flatMap { [$0.bundle] + $0.related } ?? []
+        return Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// App bundles by path, so cleanup can check an owner app is unchanged.
+    public var appBundles: [String: VerifiedFile] {
+        Dictionary((apps?.items ?? []).map { ($0.bundle.path, $0.bundle.file) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Drops everything at or inside these paths, after they moved or turned out to have changed.
+    public mutating func forget(_ paths: Set<String>) {
+        guard !paths.isEmpty else { return }
+        let keep = { (target: CleanupTarget) in !paths.contains(target.path) && !PathSafety.hasAncestor(in: paths, target.path) }
+        leftovers = leftovers.filter(keep)
+        junk?.items = junk?.items.filter(keep) ?? []
+        large?.items = large?.items.filter(keep) ?? []
+        duplicates?.items = duplicates?.items.filter { keep($0.keeper) }
+            .map { group in
+                var group = group
+                group.copies = group.copies.filter(keep)
+                return group
+            }
+            .filter { !$0.copies.isEmpty } ?? []
+        apps?.items = apps?.items.filter { keep($0.bundle) }
+            .map { app in
+                var app = app
+                app.related = app.related.filter(keep)
+                return app
+            } ?? []
+    }
+}
+
+extension Scanner {
+    /// The one-button scan: apps and their leftovers, junk tagged with owner apps, and large files and duplicates in Downloads.
+    public func smartScan(activity: ScanActivity? = nil) throws -> ScanReport {
+        var report = ScanReport()
+        let appScan = try apps(activity: activity)
+        report.apps = appScan.apps
+        report.leftovers = appScan.leftovers
+        report.junk = try junk(apps: appScan.installed, activity: activity)
+        let downloads = home.path + "/Downloads"
+        if home.child(downloads) != nil {
+            report.large = try largeFiles(in: downloads, activity: activity)
+            report.largeFolder = downloads
+            report.duplicates = try duplicates(in: downloads, activity: activity)
+            report.duplicateFolder = downloads
+        }
+        return report
+    }
+}
