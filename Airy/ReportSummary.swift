@@ -14,7 +14,12 @@ extension ScanReport {
 
     /// Folders macOS refused to open in any section of this report.
     var denied: [String] {
-        Array(Set((junk?.denied ?? []) + (large?.denied ?? []) + (duplicates?.denied ?? []) + (apps?.denied ?? []))).sorted()
+        var all = Set<String>()
+        all.formUnion(junk?.denied ?? [])
+        all.formUnion(large?.denied ?? [])
+        all.formUnion(duplicates?.denied ?? [])
+        all.formUnion(apps?.denied ?? [])
+        return all.sorted()
     }
 }
 
