@@ -1,7 +1,44 @@
-# Airy
+<p align="center"><img src="brand/airy-light.svg" width="128" alt="Airy icon"></p>
+<p align="center"><img src="brand/airy-wordmark.svg" height="56" alt="airy"></p>
 
 A free, open-source cleaner for macOS, built natively in Swift and SwiftUI.
 
-Airy finds caches, logs, large and duplicate files, and app leftovers, and only ever moves them to the Trash, so every cleanup can be put back.
+Airy finds caches, logs, large and duplicate files, and app leftovers. It never deletes anything: every item goes to the Trash and is listed in History, where you can put it back.
 
-Work in progress. Licensed under the MIT License.
+> Airy is early. The safety engine and app shell are in place; scanning arrives with the first beta.
+
+## How Airy keeps your files safe
+
+- **Trash only.** Cleanup uses Finder's own Trash, and History can put items back.
+- **Checked twice.** Each item is checked again right before it moves: same path with no symbolic links, same volume, same file. Anything that changed since the scan is left alone.
+- **No running apps.** Airy will not touch an app's files while that app is open, and if it cannot tell, it does not touch them.
+- **Duplicates keep one.** The copy you keep must still be intact before any other copy moves.
+- **Nothing leaves your Mac.** No accounts, no analytics, no network calls.
+
+## Requirements
+
+macOS 15 Sequoia or later.
+
+## Build from source
+
+```sh
+brew install xcodegen
+make test      # engine tests
+make open      # generate Airy.xcodeproj and open it in Xcode
+```
+
+Builds from source are signed ad hoc, so macOS asks for Full Disk Access again after each rebuild. Signed releases keep the grant across updates.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `Packages/CleanerKit` | The engine: path safety, selection rules, cleanup, history. No UI. |
+| `Airy` | The SwiftUI app. |
+| `project.yml` | XcodeGen spec for `Airy.xcodeproj`, which is not committed. |
+| `brand` | Icon and wordmark sources. |
+| `docs` | Architecture and release notes. |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
