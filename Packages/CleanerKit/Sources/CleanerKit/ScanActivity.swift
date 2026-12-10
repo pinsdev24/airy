@@ -7,6 +7,8 @@ public final class ScanActivity: Sendable {
         public var phase = "Starting scan"
         public var location = ""
         public var entries = 0
+        /// The Smart Scan step running now (0 apps, 1 junk, 2 large files, 3 duplicates), or -1 for a single scan.
+        public var step = -1
 
         public init() {}
     }
@@ -23,6 +25,10 @@ public final class ScanActivity: Sendable {
             $0.phase = phase
             $0.location = ""
         }
+    }
+
+    func begin(step: Int) {
+        state.withLock { $0.step = step }
     }
 
     func visiting(_ location: String) {
@@ -66,6 +72,14 @@ public struct ScanSection<Item: Sendable>: Sendable {
     /// The scan stopped at a limit, so there may be more.
     public var limited: Bool
     public var scannedAt: Date
+
+    public init(items: [Item], skipped: Int = 0, denied: [String] = [], limited: Bool = false, scannedAt: Date = Date()) {
+        self.items = items
+        self.skipped = skipped
+        self.denied = denied
+        self.limited = limited
+        self.scannedAt = scannedAt
+    }
 
     init(items: [Item], budget: ScanBudget, limited: Bool? = nil) {
         self.items = items

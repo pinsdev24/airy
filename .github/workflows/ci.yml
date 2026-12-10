@@ -22,3 +22,29 @@ jobs:
         run: brew install xcodegen
       - name: Build the app (unsigned)
         run: make build
+      - name: Capture design screenshots
+        continue-on-error: true
+        run: |
+          mkdir -p snapshots
+          # macOS has no timeout(1); perl's alarm stops the app if it hangs.
+          AIRY_SNAPSHOTS="$PWD/snapshots" perl -e 'alarm shift; exec @ARGV' 300 \
+            build/Build/Products/Debug/Airy.app/Contents/MacOS/Airy || echo "Airy exited with status $?"
+          ls -la snapshots
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: snapshots
+          if-no-files-found: warn
+      - name: Print screenshots into the log
+        if: always()
+        continue-on-error: true
+        run: |
+          # The upload above is for people; this copy in the log is for reviewers who can only read logs.
+          shopt -s nullglob
+          for file in snapshots/*.png; do
+            name=$(basename "$file" .png)
+            sips -s format jpeg -s formatOptions 80 "$file" --out "$RUNNER_TEMP/$name.jpg" >/dev/null
+            base64 -i "$RUNNER_TEMP/$name.jpg" | fold -w 4000 | sed "s/^/SNAP $name /"
+          done

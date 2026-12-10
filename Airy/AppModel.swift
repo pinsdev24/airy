@@ -27,18 +27,59 @@ final class AppModel {
     var historyError: String?
 
     var report = ScanReport()
+    /// When the space map was measured.
+    var spaceMapDate: Date?
     var runningJob: Job?
     var progress = ScanActivity.Progress()
     var scanError: String?
     var cleanupSummary: String?
+    /// Bytes freed by the latest cleanup, for the success banner.
+    var lastFreed: Int64?
     var cleaning = false
+    var showOnboarding = false
+    /// Set while capturing screenshots, so nothing touches the real disk.
+    let isDemo: Bool
 
-    let scanner = DiskScanner()
+    let scanner: DiskScanner?
     private let historyStore: CleanupHistory?
     private var scanTask: Task<Void, Never>?
 
     init() {
+        isDemo = false
+        scanner = DiskScanner()
         historyStore = (try? CleanupHistory.defaultFile()).map(CleanupHistory.init(file:))
+    }
+
+    /// A model filled with sample results, for screenshots.
+    init(demo: DemoData) {
+        isDemo = true
+        scanner = DiskScanner(home: demo.home)
+        historyStore = nil
+        storage = demo.storage
+        history = demo.history
+        fullDiskAccess = .granted
+    }
+
+    /// Items the Smart Scan treats as safe to clean in one go: caches, old logs,
+    /// build data and leftovers of removed apps. Large files, duplicates and apps always need review.
+    var safeItems: [CleanupTarget] { report.junkItems }
+    var safeBytes: Int64 { safeItems.totalBytes }
+
+    func cleanSafeItems() async {
+        await clean(Set(safeItems.map(\.id)))
+    }
+
+    private static let onboardingKey = "onboardingDone"
+
+    /// Shows the Full Disk Access guide once, on first launch, if access is missing.
+    func checkOnboarding() {
+        guard !isDemo, !UserDefaults.standard.bool(forKey: Self.onboardingKey) else { return }
+        if FullDiskAccess.status() != .granted { showOnboarding = true }
+    }
+
+    func finishOnboarding() {
+        UserDefaults.standard.set(true, forKey: Self.onboardingKey)
+        showOnboarding = false
     }
 
     var home: String { scanner?.home.path ?? NSHomeDirectory() }
@@ -46,6 +87,7 @@ final class AppModel {
     func display(_ path: String) -> String { PathSafety.displayPath(path, home: home) }
 
     func refresh() async {
+        guard !isDemo else { return }
         storage = Self.readStorage()
         fullDiskAccess = FullDiskAccess.status()
         history = await historyStore?.all ?? []
@@ -54,6 +96,7 @@ final class AppModel {
     // MARK: - Scanning
 
     func scan(_ job: Job) {
+        guard !isDemo else { return }
         guard runningJob == nil, let scanner else {
             if scanner == nil { scanError = "Your home folder could not be opened." }
             return
@@ -61,6 +104,7 @@ final class AppModel {
         runningJob = job
         scanError = nil
         cleanupSummary = nil
+        lastFreed = nil
         progress = ScanActivity.Progress()
         let activity = ScanActivity()
         scanTask = Task {
@@ -120,7 +164,9 @@ final class AppModel {
             let map = report.spaceMap
             report = found
             report.spaceMap = map
-        case .spaceMap: report.spaceMap = found.spaceMap
+        case .spaceMap:
+            report.spaceMap = found.spaceMap
+            spaceMapDate = Date()
         case .junk: report.junk = found.junk
         case .apps:
             report.apps = found.apps
@@ -159,7 +205,8 @@ final class AppModel {
     }
 
     func clean(_ ids: Set<UUID>) async {
-        guard !cleaning, runningJob == nil else { return }
+        guard !cleaning, runningJob == nil, !isDemo else { return }
+        lastFreed = nil
         let chosen: [CleanupTarget]
         do {
             chosen = try Selection.resolve(Array(ids), from: report.targets)
@@ -201,6 +248,7 @@ final class AppModel {
         }
         if let failed = counts[.failed] { parts.append("\(failed) could not be moved.") }
         cleanupSummary = parts.joined(separator: " ")
+        lastFreed = freed
         await refresh()
     }
 
