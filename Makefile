@@ -1,0 +1,17 @@
+.PHONY: project test build open clean
+
+project: ## Generate Airy.xcodeproj from project.yml
+	xcodegen generate
+
+test: ## Run the engine tests
+	swift test --package-path Packages/CleanerKit
+
+build: project ## Build the app without signing
+	xcodebuild -project Airy.xcodeproj -scheme Airy -configuration Debug -destination 'platform=macOS' \
+		-derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build
+
+open: project
+	open Airy.xcodeproj
+
+clean:
+	rm -rf build Airy.xcodeproj
