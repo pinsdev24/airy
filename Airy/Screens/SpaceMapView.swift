@@ -45,7 +45,7 @@ struct SpaceMapView: View {
                 ToolIntro(destination: .spaceMap,
                           points: ["Every folder in your home folder, sized on disk",
                                    "Click any ring to step inside, or open it in Finder",
-                                   "The map only looks: it never moves or removes anything"],
+                                   "Hover any folder to see the share it takes"],
                           action: "Map Home Folder", run: { model.scan(.spaceMap(model.home)) },
                           secondary: (title: "Choose Folder…", run: {
                               if let folder = model.chooseFolder(startingAt: model.home) { model.scan(.spaceMap(folder)) }
@@ -82,6 +82,7 @@ private struct SpaceMapScanning: View {
     var body: some View {
         ZStack {
             RadialGradient(colors: [tint.opacity(0.14), .clear], center: .center, startRadius: 40, endRadius: 460)
+                .ignoresSafeArea()
             VStack(spacing: Theme.Space.l) {
                 ZStack {
                     SunburstSkeleton()

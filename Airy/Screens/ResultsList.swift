@@ -81,6 +81,8 @@ struct GroupedResults: View {
     @Binding var selection: Set<UUID>
     var showsToolbar = true
     var selectAllTitle = "Select All"
+    /// Narrow rows without the date, for a results list in a side pane.
+    var compactRows = false
     @State private var search = ""
     @State private var order = SortOrder.size
     @State private var collapsed: Set<String> = []
@@ -115,12 +117,15 @@ struct GroupedResults: View {
                         ForEach(shown) { group in
                             Section {
                                 if !collapsed.contains(group.id) {
+                                    let mixedKinds = Set(group.items.map(\.kind)).count > 1
                                     if let keeper = group.keeper {
                                         ResultRow(item: keeper, tint: destination.tint, selection: $selection,
-                                                  selectable: false, badge: (text: "Keep", tint: Theme.safe))
+                                                  selectable: false, badge: (text: "Keep", tint: Theme.safe),
+                                                  showsKind: false, showsDate: !compactRows)
                                     }
                                     ForEach(group.items) { item in
-                                        ResultRow(item: item, tint: destination.tint, selection: $selection)
+                                        ResultRow(item: item, tint: destination.tint, selection: $selection,
+                                                  showsKind: mixedKinds && !compactRows, showsDate: !compactRows)
                                     }
                                 }
                             } header: {
@@ -186,6 +191,8 @@ struct ResultRow: View {
     @Binding var selection: Set<UUID>
     var selectable = true
     var badge: (text: String, tint: Color)?
+    var showsKind = true
+    var showsDate = true
     @State private var hovering = false
 
     private var selected: Bool { selection.contains(item.id) }
@@ -217,9 +224,11 @@ struct ResultRow: View {
             }
             Spacer(minLength: Theme.Space.m)
             if let badge { Chip(text: badge.text, tint: badge.tint) }
-            Chip(text: item.kind.label, tint: tint)
-            Text(item.modified.shortRelative).font(.caption).foregroundStyle(.secondary)
-                .frame(width: 92, alignment: .trailing).lineLimit(1)
+            if showsKind { Chip(text: item.kind.label, tint: tint) }
+            if showsDate {
+                Text(item.modified.shortRelative).font(.caption).foregroundStyle(.secondary)
+                    .frame(width: 92, alignment: .trailing).lineLimit(1)
+            }
             Text(item.bytes.sizeText).monospacedDigit().font(.callout.weight(.medium))
                 .frame(width: 76, alignment: .trailing)
             Button {
@@ -235,7 +244,7 @@ struct ResultRow: View {
         .padding(.vertical, 7)
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous)
-                .fill(selected ? tint.opacity(0.08) : hovering ? Color.primary.opacity(0.04) : .clear)
+                .fill(selected ? tint.opacity(0.07) : hovering ? Color.primary.opacity(0.04) : .clear)
                 .padding(.horizontal, Theme.Space.s)
         }
         .contentShape(.rect)

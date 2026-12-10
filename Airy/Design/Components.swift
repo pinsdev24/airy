@@ -59,6 +59,8 @@ struct Chip: View {
     var body: some View {
         Text(text)
             .font(.caption2.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize()
             .foregroundStyle(tint)
             .padding(.horizontal, 7)
             .padding(.vertical, 2.5)
@@ -75,6 +77,8 @@ struct PillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .lineLimit(1)
+            .fixedSize()
             .font(compact ? .callout.weight(.semibold) : .body.weight(.semibold))
             .padding(.horizontal, compact ? 12 : 18)
             .padding(.vertical, compact ? 5 : 8)
@@ -85,22 +89,6 @@ struct PillButtonStyle: ButtonStyle {
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
-/// A frosted card. On the sky backgrounds it reads as glass.
-struct Card<Content: View>: View {
-    var padding: CGFloat = Theme.Space.l
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        content
-            .padding(padding)
-            .background(.regularMaterial, in: .rect(cornerRadius: Theme.Radius.card, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
-                    .strokeBorder(.primary.opacity(0.06), lineWidth: 1)
-            }
     }
 }
 

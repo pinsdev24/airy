@@ -108,9 +108,14 @@ final class SnapshotDriver {
 
         for (index, shot) in shots.enumerated() {
             NSApp.appearance = NSAppearance(named: shot.dark ? .darkAqua : .aqua)
-            reset()
-            shot.setup(model, demo)
-            try? await Task.sleep(for: shot.wait)
+            // Without animation, each picture shows where a screen settles, not a frame of a transition.
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                reset()
+                shot.setup(model, demo)
+            }
+            try? await Task.sleep(for: index == 0 ? .seconds(3) : shot.wait)
             capture(window, name: shot.name, compare: index == 0)
             if let sheet = window.attachedSheet {
                 capture(sheet, name: shot.name + "-sheet", compare: false)

@@ -25,6 +25,7 @@ struct HomeView: View {
                 }
             }
             .environment(\.colorScheme, .dark)
+            .foregroundStyle(.white)
         }
         .animation(Theme.spring, value: scanning)
         .animation(Theme.spring, value: model.report.hasResults)
@@ -41,20 +42,20 @@ private struct HomeIdle: View {
     var body: some View {
         VStack(spacing: 0) {
             StorageBadge(storage: model.storage)
-                .padding(.top, Theme.Space.l)
-            Spacer(minLength: Theme.Space.xl)
+                .padding(.top, Theme.Space.s)
+            Spacer(minLength: Theme.Space.s)
             ScanOrb(title: "Scan") { model.scan(.smart) }
                 .disabled(model.runningJob != nil || model.scanner == nil)
-            Spacer(minLength: Theme.Space.l).frame(maxHeight: Theme.Space.xl)
+            Spacer(minLength: Theme.Space.s).frame(maxHeight: Theme.Space.l)
             VStack(spacing: Theme.Space.s) {
                 Text("Give your Mac some air")
-                    .font(Theme.display(34, .bold))
+                    .font(Theme.display(32, .bold))
                 Text("One scan finds caches, old logs, leftovers of removed apps, large files and duplicates. Nothing leaves until you say so, and everything goes to the Trash first.")
                     .font(.body).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center).frame(maxWidth: 540)
             }
             CoverageRow()
-                .padding(.top, Theme.Space.xl)
+                .padding(.top, Theme.Space.l)
             if model.runningJob != nil {
                 Text("Another scan is running. It will finish first.")
                     .font(.callout).foregroundStyle(.secondary).padding(.top, Theme.Space.m)
@@ -62,11 +63,11 @@ private struct HomeIdle: View {
             if let error = model.scanError {
                 Text(error).font(.callout).foregroundStyle(.secondary).padding(.top, Theme.Space.m)
             }
-            Spacer(minLength: Theme.Space.xl)
+            Spacer(minLength: Theme.Space.m)
             if model.fullDiskAccess == .denied {
                 AccessBanner()
-                    .padding(.bottom, Theme.Space.xl)
             }
+            Spacer(minLength: Theme.Space.m).frame(maxHeight: Theme.Space.xl)
         }
         .padding(.horizontal, Theme.Space.hero)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -83,27 +84,28 @@ struct ScanOrb: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                PulseRings().frame(width: 280, height: 280).opacity(isEnabled ? 1 : 0)
+                PulseRings().frame(width: 240, height: 240).opacity(isEnabled ? 1 : 0)
                 Circle()
-                    .fill(LinearGradient(colors: [.white.opacity(0.50), .white.opacity(0.12)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .background(.ultraThinMaterial, in: .circle)
+                    .fill(RadialGradient(colors: [.white.opacity(0.10), .white.opacity(0.32)],
+                                         center: UnitPoint(x: 0.5, y: 0.62), startRadius: 10, endRadius: 96))
+                    .background(Circle().fill(Theme.skyDeep.opacity(0.25)))
                     .overlay {
                         Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.95), .white.opacity(0.15)],
                                                              startPoint: .top, endPoint: .bottom), lineWidth: 1.5)
                     }
                     .overlay(alignment: .top) {
-                        Ellipse().fill(.white.opacity(0.45)).frame(width: 92, height: 30)
-                            .blur(radius: 6).padding(.top, 16)
+                        Ellipse().fill(LinearGradient(colors: [.white.opacity(0.75), .white.opacity(0.05)],
+                                                      startPoint: .top, endPoint: .bottom))
+                            .frame(width: 84, height: 34).padding(.top, 10)
                     }
-                    .shadow(color: .black.opacity(0.22), radius: 28, y: 14)
-                    .frame(width: 184, height: 184)
+                    .shadow(color: .black.opacity(0.22), radius: 26, y: 12)
+                    .frame(width: 164, height: 164)
                 Text(title)
-                    .font(Theme.display(32, .bold))
+                    .font(Theme.display(30, .bold))
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
             }
-            .frame(width: 280, height: 280)
+            .frame(width: 240, height: 240)
             .scaleEffect(hovering && isEnabled ? 1.04 : 1)
             .opacity(isEnabled ? 1 : 0.55)
             .contentShape(.circle)
@@ -165,20 +167,20 @@ private struct CoverageRow: View {
 /// Asks for Full Disk Access, on the sky.
 private struct AccessBanner: View {
     var body: some View {
-        HStack(spacing: Theme.Space.l) {
-            Image(systemName: "lock.shield.fill").font(.title2).foregroundStyle(Theme.caution)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Airy can't see every folder yet").font(.headline)
-                Text("Give Airy Full Disk Access to include the caches and logs macOS protects. Nothing ever leaves your Mac.")
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: Theme.Space.m) {
+            Image(systemName: "lock.shield.fill").font(.title3).foregroundStyle(Theme.caution)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Airy can't see every folder yet").font(.callout.weight(.semibold))
+                Text("Full Disk Access lets it include the caches and logs macOS protects.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: Theme.Space.m)
-            Button("Open Settings") { FullDiskAccess.openSettings() }
+            Button("Give Access") { FullDiskAccess.openSettings() }
                 .buttonStyle(GlassButtonStyle())
         }
-        .padding(Theme.Space.l)
-        .frame(maxWidth: 640)
-        .glass()
+        .padding(.leading, Theme.Space.l).padding(.trailing, Theme.Space.s).padding(.vertical, Theme.Space.s)
+        .frame(maxWidth: 600)
+        .glass(cornerRadius: Theme.Radius.large)
     }
 }
 
@@ -192,9 +194,9 @@ private struct HomeScanning: View {
             Spacer(minLength: 0)
             ZStack {
                 Circle()
-                    .fill(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.06)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .background(.ultraThinMaterial, in: .circle)
+                    .fill(RadialGradient(colors: [.white.opacity(0.06), .white.opacity(0.24)],
+                                         center: UnitPoint(x: 0.5, y: 0.6), startRadius: 20, endRadius: 115))
+                    .background(Circle().fill(Theme.skyDeep.opacity(0.2)))
                     .overlay { Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1) }
                     .frame(width: 210, height: 210)
                 Circle().stroke(.white.opacity(0.14), lineWidth: 8).frame(width: 240, height: 240)
@@ -339,7 +341,7 @@ private struct HomeResults: View {
                           spacing: Theme.Space.l) {
                     ResultCard(destination: .junk, bytes: report.junkBytes ?? 0,
                                caption: counted(report.junkItems.count, "item"),
-                               lines: Self.lines(report.junkItems))
+                               lines: Self.lines(report.junkItems), emptyText: "All clean")
                     ResultCard(destination: .large, bytes: report.large?.items.totalBytes ?? 0,
                                caption: counted(report.large?.items.count ?? 0, "file") + " in " +
                                    (report.largeFolder.map(model.display) ?? "your home folder"),

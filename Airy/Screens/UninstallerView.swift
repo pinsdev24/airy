@@ -31,7 +31,7 @@ struct UninstallerView: View {
             } else {
                 HStack(spacing: 0) {
                     AppList(apps: apps, focused: $focused, selection: $selection)
-                        .frame(width: 310)
+                        .frame(width: 280)
                     Divider()
                     if let app = apps.first(where: { $0.id == focused }) {
                         AppDetail(app: app, selection: $selection)
@@ -191,10 +191,14 @@ private struct AppDetail: View {
             HStack(alignment: .center, spacing: Theme.Space.l) {
                 FileIcon(path: app.bundle.path, size: 80)
                     .shadow(color: .black.opacity(0.15), radius: 6, y: 3)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(app.bundle.name).font(Theme.display(26))
-                    Text([app.version.map { "Version \($0)" }, app.identifier].compactMap { $0 }.joined(separator: "  ·  "))
-                        .font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(app.bundle.name).font(Theme.display(26)).lineLimit(1)
+                    Text(app.version.map { "Version \($0)" } ?? "Version unknown")
+                        .font(.callout).foregroundStyle(.secondary)
+                    if let identifier = app.identifier {
+                        Text(identifier).font(.caption.monospaced()).foregroundStyle(.tertiary)
+                            .lineLimit(1).truncationMode(.middle)
+                    }
                     HStack(spacing: 6) {
                         Chip(text: "App \(app.bundle.bytes.sizeText)", tint: Destination.uninstaller.tint)
                         Chip(text: "Library \(app.related.totalBytes.sizeText)", tint: .secondary)
@@ -217,7 +221,8 @@ private struct AppDetail: View {
                     .padding(.bottom, Theme.Space.m)
             }
             Divider()
-            GroupedResults(destination: .uninstaller, groups: groups, selection: $selection, showsToolbar: false)
+            GroupedResults(destination: .uninstaller, groups: groups, selection: $selection, showsToolbar: false,
+                           compactRows: true)
         }
     }
 }
