@@ -7,6 +7,8 @@ public final class ScanActivity: Sendable {
         public var phase = "Starting scan"
         public var location = ""
         public var entries = 0
+
+        public init() {}
     }
 
     private let state = Mutex(Progress())
