@@ -14,7 +14,16 @@ This carries over the rules from the earlier Electron app, tidy-grove, whose eng
 6. **Bundles last.** An app bundle moves only after its own files did, so a partial uninstall never strands leftovers without their app.
 7. **Trash and History.** Items go to the Trash through `FileManager.trashItem`. `CleanupHistory` records where each one went and can put it back with an exclusive rename that never overwrites.
 
+## Scanners
+
+`Scanner` pins the home folder and walks only inside pinned boundaries, skipping symbolic links and other volumes, and counting hard links once. Sizes are allocated bytes, which is what cleaning frees.
+
+- **Junk:** each folder in `~/Library/Caches` (tagged with its app when one is installed, so it is skipped while that app runs), logs older than 30 days, Xcode `DerivedData/*/Build`, and the npm cache.
+- **Large files:** files of 100 MB or more, and installers older than 30 days, in a personal folder (never Library, Applications, hidden folders or inside packages).
+- **Duplicates:** same size, then a hash of the first and last 32 KB, then a full SHA-256, each read re-checking the file's identity. The oldest copy is kept. A copy's size is its APFS private size, so clones, which free nothing, are not offered.
+- **Apps:** `.app` bundles in `/Applications` and `~/Applications`, read from a size-capped Info.plist, with their files in nine Library folders. Caches named after apps that are gone are offered as leftovers, but only when every app could be read.
+
 ## Coming next
 
-- Scanners (junk, large files, duplicates with APFS clone detection, app leftovers, space map), ported from tidy-grove onto `Boundary`.
+- Space map.
 - A privileged helper for system-wide cleanup (v1.x), installed with `SMAppService`, reached over XPC, checking the caller's code signature and running only a fixed list of operations.

@@ -31,11 +31,11 @@ enum Destination: String, CaseIterable, Identifiable {
 
     var summary: String {
         switch self {
-        case .smartScan: "One scan across junk, large files, duplicates and app leftovers."
-        case .junk: "User caches and logs, Xcode build data, package manager caches and old installers."
-        case .large: "Files over 100 MB, or untouched for a year, grouped by folder."
-        case .duplicates: "Identical files, with APFS clones counted as already free."
-        case .uninstaller: "Remove an app together with the files it left in your Library."
+        case .smartScan: "One scan across junk, app leftovers, and large and duplicate files in Downloads."
+        case .junk: "User caches, old logs, Xcode build data and the npm cache, plus caches of apps you removed."
+        case .large: "Files of 100 MB or more, and installers older than a month."
+        case .duplicates: "Identical files of 1 MB or more. APFS clones are skipped, because removing them frees nothing."
+        case .uninstaller: "Remove an app together with the files it keeps in your Library."
         case .spaceMap: "See what fills your disk, and drill into any folder."
         case .history: "Everything Airy moved to the Trash, ready to put back."
         }
@@ -43,34 +43,54 @@ enum Destination: String, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
-    @State private var selection: Destination? = .smartScan
+    @Environment(AppModel.self) private var model
 
     var body: some View {
+        @Bindable var model = model
         NavigationSplitView {
-            List(selection: $selection) {
+            List(selection: $model.destination) {
                 Section {
                     row(.smartScan)
                 }
                 Section("Clean") {
-                    ForEach([Destination.junk, .large, .duplicates, .uninstaller]) { row($0) }
+                    row(.junk, bytes: model.report.junkBytes)
+                    row(.large, bytes: model.report.large?.items.totalBytes)
+                    row(.duplicates, bytes: model.report.duplicates?.items.reduce(0) { $0 + $1.reclaimable })
+                    row(.uninstaller)
                 }
                 Section("Explore") {
                     row(.spaceMap)
                     row(.history)
                 }
             }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 220)
+            .navigationSplitViewColumnWidth(min: 210, ideal: 230)
         } detail: {
-            switch selection ?? .smartScan {
+            switch model.destination ?? .smartScan {
             case .smartScan: OverviewView()
+            case .junk: JunkView()
+            case .large: LargeFilesView()
+            case .duplicates: DuplicatesView()
+            case .uninstaller: UninstallerView()
             case .history: HistoryView()
-            case let other: ComingSoonView(destination: other)
+            case .spaceMap: ComingSoonView(destination: .spaceMap)
             }
         }
     }
 
-    private func row(_ destination: Destination) -> some View {
-        Label(destination.title, systemImage: destination.symbol).tag(destination)
+    private func row(_ destination: Destination, bytes: Int64? = nil) -> some View {
+        Label {
+            HStack {
+                Text(destination.title)
+                Spacer()
+                if let bytes, bytes > 0 {
+                    Text(bytes.formatted(.byteCount(style: .file)))
+                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                }
+            }
+        } icon: {
+            Image(systemName: destination.symbol)
+        }
+        .tag(destination)
     }
 }
 
