@@ -31,12 +31,12 @@ enum Destination: String, CaseIterable, Identifiable {
 
     var summary: String {
         switch self {
-        case .smartScan: "One scan across junk, app leftovers, and large and duplicate files in Downloads."
+        case .smartScan: "One scan across junk, app leftovers, large files in your home folder, and duplicates in Downloads."
         case .junk: "User caches, old logs, Xcode build data and the npm cache, plus caches of apps you removed."
         case .large: "Files of 100 MB or more, and installers older than a month."
         case .duplicates: "Identical files of 1 MB or more. APFS clones are skipped, because removing them frees nothing."
         case .uninstaller: "Remove an app together with the files it keeps in your Library."
-        case .spaceMap: "See what fills your disk, and drill into any folder."
+        case .spaceMap: "See what fills your home folder, and drill into any folder. The map only looks; it never removes anything."
         case .history: "Everything Airy moved to the Trash, ready to put back."
         }
     }
@@ -56,7 +56,7 @@ struct ContentView: View {
                     row(.junk, bytes: model.report.junkBytes)
                     row(.large, bytes: model.report.large?.items.totalBytes)
                     row(.duplicates, bytes: model.report.duplicates?.items.reduce(0) { $0 + $1.reclaimable })
-                    row(.uninstaller)
+                    row(.uninstaller, bytes: model.report.apps == nil ? nil : model.report.appBytes)
                 }
                 Section("Explore") {
                     row(.spaceMap)
@@ -72,7 +72,7 @@ struct ContentView: View {
             case .duplicates: DuplicatesView()
             case .uninstaller: UninstallerView()
             case .history: HistoryView()
-            case .spaceMap: ComingSoonView(destination: .spaceMap)
+            case .spaceMap: SpaceMapView()
             }
         }
     }

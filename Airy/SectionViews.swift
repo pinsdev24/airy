@@ -51,7 +51,7 @@ struct FolderScanControl: View {
 
     private func isSameKind(_ running: AppModel.Job) -> Bool {
         switch (running, job("")) {
-        case (.large, .large), (.duplicates, .duplicates): true
+        case (.large, .large), (.duplicates, .duplicates), (.spaceMap, .spaceMap): true
         default: false
         }
     }

@@ -130,4 +130,34 @@ import Foundation
         report.forget([item.path])
         #expect(report.targets.isEmpty)
     }
+
+    @Test func anUnreadableFolderDoesNotHideAppFiles() throws {
+        let app = try makeApp("Example", id: "com.example.Example")
+        try box.file("home/Library/Preferences/com.example.Example.plist", "prefs")
+        try box.file("home/Library/Caches/com.gone.OldApp/blob", "left behind")
+        let locked = try box.folder("Applications/Locked")
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: locked)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked) }
+
+        let scan = try scanner.apps()
+        let found = try #require(scan.apps.items.first { $0.bundle.path == app })
+        #expect(found.related.map(\.kind) == [.preference])
+        // An app may hide in the folder that could not be read, so nothing is called a leftover.
+        #expect(scan.leftovers.isEmpty)
+        #expect(!scan.installed.complete)
+    }
+
+    @Test func spaceMapSumsFoldersAndKeepsTheBiggest() throws {
+        try box.file("home/Movies/film.mov", String(repeating: "m", count: 300_000))
+        try box.file("home/Documents/a/note.txt", String(repeating: "d", count: 20_000))
+        try box.file("home/Documents/b/deep/c/file.txt", "deep")
+        let map = try #require(try scanner.spaceMap(of: home, depth: 2))
+        #expect(map.children.first?.name == "Movies")
+        let documents = try #require(map.children.first { $0.name == "Documents" })
+        #expect(documents.children.map(\.name).contains("a"))
+        let b = try #require(documents.children.first { $0.name == "b" })
+        #expect(b.children.isEmpty && b.isTruncated)
+        #expect(map.bytes == map.children.reduce(FileIdentity.read(home)!.allocatedBytes) { $0 + $1.bytes } + map.otherBytes)
+        #expect(try scanner.spaceMap(of: box.root) == nil)
+    }
 }

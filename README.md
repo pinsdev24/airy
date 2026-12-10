@@ -5,7 +5,7 @@ A free, open-source cleaner for macOS, built natively in Swift and SwiftUI.
 
 Airy finds caches, logs, large and duplicate files, and app leftovers. It never deletes anything: every item goes to the Trash and is listed in History, where you can put it back.
 
-> Airy is early. Smart Scan, System Junk, Large & Old Files, Duplicates, the Uninstaller and History are in place; the Space Map is next.
+> Airy is early. Smart Scan, System Junk, Large & Old Files, Duplicates, the Uninstaller, the Space Map and History are in place; signed releases are next.
 
 ## How Airy keeps your files safe
 
