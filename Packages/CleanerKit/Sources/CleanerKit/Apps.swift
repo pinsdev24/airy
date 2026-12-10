@@ -29,7 +29,7 @@ public struct AppScan: Sendable {
     public var installed: InstalledApps
 }
 
-extension Scanner {
+extension DiskScanner {
     static let maxApps = 2_000
     static let relatedFolders: [(folder: String, kind: ItemKind, suffix: String)] = [
         ("Caches", .cache, ""), ("Logs", .log, ""), ("Preferences", .preference, ".plist"),

@@ -16,7 +16,7 @@ This carries over the rules from the earlier Electron app, tidy-grove, whose eng
 
 ## Scanners
 
-`Scanner` pins the home folder and walks only inside pinned boundaries, skipping symbolic links and other volumes, and counting hard links once. Sizes are allocated bytes, which is what cleaning frees.
+`DiskScanner` pins the home folder and walks only inside pinned boundaries, skipping symbolic links and other volumes, and counting hard links once. Sizes are allocated bytes, which is what cleaning frees.
 
 - **Junk:** each folder in `~/Library/Caches` (tagged with its app when one is installed, so it is skipped while that app runs), logs older than 30 days, Xcode `DerivedData/*/Build`, and the npm cache.
 - **Large files:** files of 100 MB or more, and installers older than 30 days, in a personal folder (never Library, Applications, hidden folders or inside packages).

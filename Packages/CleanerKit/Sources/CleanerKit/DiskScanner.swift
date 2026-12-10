@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Every method runs synchronously, checks for task cancellation as it goes, and only returns
 /// items found inside a pinned boundary, so `Cleaner` can verify them again before moving them.
-public struct Scanner: Sendable {
+public struct DiskScanner: Sendable {
     public static let ownBundleIdentifier = "io.github.pinsdev24.airy"
     public static let largeFileMinimum: Int64 = 100_000_000
     public static let duplicateFileMinimum: Int64 = 1_000_000

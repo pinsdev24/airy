@@ -11,7 +11,7 @@ public struct DuplicateGroup: Identifiable, Sendable {
     public var reclaimable: Int64 { copies.reduce(0) { $0 + $1.bytes } }
 }
 
-extension Scanner {
+extension DiskScanner {
     static let maxDuplicateCandidates = 50_000
     static let sampleBytes = 32 * 1024
     static let chunkBytes = 512 * 1024

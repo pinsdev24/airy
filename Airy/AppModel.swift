@@ -32,7 +32,7 @@ final class AppModel {
     var cleanupSummary: String?
     var cleaning = false
 
-    let scanner = Scanner()
+    let scanner = DiskScanner()
     private let historyStore: CleanupHistory?
     private var scanTask: Task<Void, Never>?
 
@@ -90,7 +90,7 @@ final class AppModel {
 
     func stopScan() { scanTask?.cancel() }
 
-    nonisolated private static func perform(_ job: Job, _ scanner: Scanner, _ activity: ScanActivity) throws -> ScanReport {
+    nonisolated private static func perform(_ job: Job, _ scanner: DiskScanner, _ activity: ScanActivity) throws -> ScanReport {
         var found = ScanReport()
         switch job {
         case .smart:

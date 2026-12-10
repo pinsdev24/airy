@@ -60,7 +60,7 @@ public struct ScanReport: Sendable {
     }
 }
 
-extension Scanner {
+extension DiskScanner {
     /// The one-button scan: apps and their leftovers, junk tagged with owner apps, and large files and duplicates in Downloads.
     public func smartScan(activity: ScanActivity? = nil) throws -> ScanReport {
         var report = ScanReport()

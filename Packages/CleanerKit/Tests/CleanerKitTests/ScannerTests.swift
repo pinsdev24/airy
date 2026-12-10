@@ -5,13 +5,13 @@ import Foundation
 @Suite struct ScannerTests {
     let box: Sandbox
     let home: String
-    let scanner: Scanner
+    let scanner: DiskScanner
 
     init() throws {
         box = try Sandbox()
         home = try box.folder("home")
         try box.folder("Applications")
-        scanner = try #require(Scanner(home: home, systemApps: box.root + "/Applications"))
+        scanner = try #require(DiskScanner(home: home, systemApps: box.root + "/Applications"))
     }
 
     func age(_ path: String, days: Double) throws {
@@ -35,7 +35,7 @@ import Foundation
 
     @Test func junkFindsCachesAndOnlyOldLogs() throws {
         try box.file("home/Library/Caches/com.example.tool/blob", String(repeating: "c", count: 9000))
-        try box.file("home/Library/Caches/\(Scanner.ownBundleIdentifier)/mine", "keep")
+        try box.file("home/Library/Caches/\(DiskScanner.ownBundleIdentifier)/mine", "keep")
         let old = try box.file("home/Library/Logs/tool/old.log")
         try age(old, days: 45)
         try box.file("home/Library/Logs/tool/new.log")
@@ -59,10 +59,10 @@ import Foundation
 
     @Test func logNames() {
         for name in ["a.log", "a.log.1", "a.log.gz", "a.log.2.gz", "Thing.ips", "x.crash"] {
-            #expect(Scanner.isLogName(name), "\(name)")
+            #expect(DiskScanner.isLogName(name), "\(name)")
         }
         for name in ["a.txt", "catalog", "a.log.old", "a.logs"] {
-            #expect(!Scanner.isLogName(name), "\(name)")
+            #expect(!DiskScanner.isLogName(name), "\(name)")
         }
     }
 
@@ -116,7 +116,7 @@ import Foundation
         #expect(found.bundle.path == app)
         #expect(found.bundle.ownerApp == app)
         #expect(found.version == "2.1")
-        #expect(Set(found.related.map(\.kind)) == [.cache, .preference])
+        #expect(Set<ItemKind>(found.related.map(\.kind)) == [.cache, .preference])
         #expect(found.related.allSatisfy { $0.ownerApp == app })
         #expect(scan.leftovers.map(\.name) == ["com.gone.OldApp"])
     }
