@@ -33,21 +33,30 @@ public struct ScanReport: Sendable {
         guard !paths.isEmpty else { return }
         let keep = { (target: CleanupTarget) in !paths.contains(target.path) && !PathSafety.hasAncestor(in: paths, target.path) }
         leftovers = leftovers.filter(keep)
-        junk?.items = junk?.items.filter(keep) ?? []
-        large?.items = large?.items.filter(keep) ?? []
-        duplicates?.items = duplicates?.items.filter { keep($0.keeper) }
-            .map { group in
+        if var section = junk {
+            section.items = section.items.filter(keep)
+            junk = section
+        }
+        if var section = large {
+            section.items = section.items.filter(keep)
+            large = section
+        }
+        if var section = duplicates {
+            section.items = section.items.filter { keep($0.keeper) }.compactMap { group -> DuplicateGroup? in
                 var group = group
                 group.copies = group.copies.filter(keep)
-                return group
+                return group.copies.isEmpty ? nil : group
             }
-            .filter { !$0.copies.isEmpty } ?? []
-        apps?.items = apps?.items.filter { keep($0.bundle) }
-            .map { app in
+            duplicates = section
+        }
+        if var section = apps {
+            section.items = section.items.filter { keep($0.bundle) }.map { app -> InstalledApp in
                 var app = app
                 app.related = app.related.filter(keep)
                 return app
-            } ?? []
+            }
+            apps = section
+        }
     }
 }
 
