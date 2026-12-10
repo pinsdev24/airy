@@ -21,6 +21,8 @@ macOS 15 Sequoia or later.
 
 ## Build from source
 
+You need Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen), which generates the Xcode project.
+
 ```sh
 brew install xcodegen
 make test      # engine tests

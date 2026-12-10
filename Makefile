@@ -1,6 +1,7 @@
 .PHONY: project test build open clean
 
 project: ## Generate Airy.xcodeproj from project.yml
+	@command -v xcodegen >/dev/null 2>&1 || { echo "XcodeGen is not installed. Run: brew install xcodegen"; exit 1; }
 	xcodegen generate
 
 test: ## Run the engine tests
