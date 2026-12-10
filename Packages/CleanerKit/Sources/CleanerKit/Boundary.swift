@@ -67,6 +67,12 @@ public struct VerifiedFile: Hashable, Sendable {
         self.identity = identity
     }
 
+    init(path: String, boundary: Boundary, identity: FileIdentity) {
+        self.path = path
+        self.boundary = boundary
+        self.identity = identity
+    }
+
     /// Still at the same canonical path, reached without links, and the same item as when scanned.
     public var isUnchanged: Bool {
         guard PathSafety.realPath(path) == path, let now = boundary.inspect(path) else { return false }

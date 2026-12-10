@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel  # arm64 macOS runners were not being assigned (Dec 2026 capacity limits)
     steps:
       - uses: actions/checkout@v4
       - name: Show toolchain

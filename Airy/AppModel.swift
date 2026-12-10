@@ -1,8 +1,9 @@
+import AppKit
 import CleanerKit
 import Foundation
 import Observation
 
-/// App-wide state the sidebar, the overview and the menu bar share.
+/// App-wide state the sidebar, every screen and the menu bar share.
 @MainActor @Observable
 final class AppModel {
     struct Storage: Equatable {
@@ -12,22 +13,191 @@ final class AppModel {
         var usedFraction: Double { total > 0 ? Double(used) / Double(total) : 0 }
     }
 
+    enum Job: Sendable, Equatable {
+        case smart, junk, apps
+        case large(String)
+        case duplicates(String)
+    }
+
+    var destination: Destination? = .smartScan
     var storage: Storage?
     var fullDiskAccess: FullDiskAccess.Status = .unknown
     var history: [CleanupHistory.Entry] = []
     var historyError: String?
 
+    var report = ScanReport()
+    var runningJob: Job?
+    var progress = ScanActivity.Progress()
+    var scanError: String?
+    var cleanupSummary: String?
+    var cleaning = false
+
+    let scanner = DiskScanner()
     private let historyStore: CleanupHistory?
+    private var scanTask: Task<Void, Never>?
 
     init() {
         historyStore = (try? CleanupHistory.defaultFile()).map(CleanupHistory.init(file:))
     }
+
+    var home: String { scanner?.home.path ?? NSHomeDirectory() }
+
+    func display(_ path: String) -> String { PathSafety.displayPath(path, home: home) }
 
     func refresh() async {
         storage = Self.readStorage()
         fullDiskAccess = FullDiskAccess.status()
         history = await historyStore?.all ?? []
     }
+
+    // MARK: - Scanning
+
+    func scan(_ job: Job) {
+        guard runningJob == nil, let scanner else {
+            if scanner == nil { scanError = "Your home folder could not be opened." }
+            return
+        }
+        runningJob = job
+        scanError = nil
+        cleanupSummary = nil
+        progress = ScanActivity.Progress()
+        let activity = ScanActivity()
+        scanTask = Task {
+            let work = Task.detached(priority: .userInitiated) { try Self.perform(job, scanner, activity) }
+            let ticker = Task {
+                while !Task.isCancelled {
+                    progress = activity.progress
+                    try? await Task.sleep(for: .milliseconds(150))
+                }
+            }
+            do {
+                let found = try await withTaskCancellationHandler {
+                    try await work.value
+                } onCancel: {
+                    work.cancel()
+                }
+                merge(found, from: job)
+            } catch is CancellationError {
+                scanError = "Scan stopped. Your previous results are still here."
+            } catch {
+                scanError = "The scan could not finish."
+            }
+            ticker.cancel()
+            runningJob = nil
+            await refresh()
+        }
+    }
+
+    func stopScan() { scanTask?.cancel() }
+
+    nonisolated private static func perform(_ job: Job, _ scanner: DiskScanner, _ activity: ScanActivity) throws -> ScanReport {
+        var found = ScanReport()
+        switch job {
+        case .smart:
+            found = try scanner.smartScan(activity: activity)
+        case .junk:
+            found.junk = try scanner.junk(apps: scanner.installedApps(activity: activity), activity: activity)
+        case .apps:
+            let scan = try scanner.apps(activity: activity)
+            found.apps = scan.apps
+            found.leftovers = scan.leftovers
+        case .large(let folder):
+            found.large = try scanner.largeFiles(in: folder, activity: activity)
+            found.largeFolder = folder
+        case .duplicates(let folder):
+            found.duplicates = try scanner.duplicates(in: folder, activity: activity)
+            found.duplicateFolder = folder
+        }
+        return found
+    }
+
+    private func merge(_ found: ScanReport, from job: Job) {
+        switch job {
+        case .smart: report = found
+        case .junk: report.junk = found.junk
+        case .apps:
+            report.apps = found.apps
+            report.leftovers = found.leftovers
+        case .large:
+            report.large = found.large
+            report.largeFolder = found.largeFolder
+        case .duplicates:
+            report.duplicates = found.duplicates
+            report.duplicateFolder = found.duplicateFolder
+        }
+    }
+
+    /// Asks for a personal folder to scan.
+    func chooseFolder(startingAt current: String?) -> String? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: current ?? home + "/Downloads")
+        panel.prompt = "Scan"
+        guard panel.runModal() == .OK, let url = panel.url,
+              let path = PathSafety.realPath(url.path) else { return nil }
+        guard scanner?.isPersonalFolder(path) == true else {
+            scanError = "Choose a visible folder in your home folder, outside Library."
+            return nil
+        }
+        return path
+    }
+
+    // MARK: - Cleanup
+
+    func items(_ ids: Set<UUID>) -> [CleanupTarget] {
+        let targets = report.targets
+        return ids.compactMap { targets[$0] }
+    }
+
+    func clean(_ ids: Set<UUID>) async {
+        guard !cleaning, runningJob == nil else { return }
+        let chosen: [CleanupTarget]
+        do {
+            chosen = try Selection.resolve(Array(ids), from: report.targets)
+        } catch {
+            cleanupSummary = switch error {
+            case .overlapping: "Some chosen items are inside others. Choose each item once."
+            case .removesKeeper: "Keep one copy in each duplicate group."
+            case .tooMany(let limit): "Choose at most \(limit) items at a time."
+            case .empty, .repeatedID, .unknownItem: "The results changed. Review the items and try again."
+            }
+            return
+        }
+        cleaning = true
+        defer { cleaning = false }
+        let cleaner = Cleaner(runningApps: WorkspaceRunningApps(), history: historyStore)
+        let outcomes = await cleaner.clean(chosen, apps: report.appBundles)
+
+        let byID = Dictionary(uniqueKeysWithValues: chosen.map { ($0.id, $0) })
+        var forgotten = Set<String>()
+        var freed: Int64 = 0
+        var counts: [CleanupStatus: Int] = [:]
+        for outcome in outcomes {
+            counts[outcome.status, default: 0] += 1
+            guard let target = byID[outcome.id] else { continue }
+            if outcome.status == .moved { freed += target.bytes }
+            if outcome.status == .moved || outcome.status == .changed { forgotten.insert(target.path) }
+        }
+        report.forget(forgotten)
+
+        var parts: [String] = []
+        if let moved = counts[.moved] {
+            parts.append("Moved \(moved) \(moved == 1 ? "item" : "items") to the Trash, \(freed.formatted(.byteCount(style: .file))).")
+        }
+        if let running = counts[.running] {
+            parts.append("Left \(running) alone because \(running == 1 ? "its app is" : "their apps are") open.")
+        }
+        if let changed = counts[.changed] {
+            parts.append("Left \(changed) alone because \(changed == 1 ? "it" : "they") changed since the scan.")
+        }
+        if let failed = counts[.failed] { parts.append("\(failed) could not be moved.") }
+        cleanupSummary = parts.joined(separator: " ")
+        await refresh()
+    }
+
+    // MARK: - History
 
     func restore(_ entry: CleanupHistory.Entry) async {
         guard let historyStore else { return }
@@ -43,6 +213,7 @@ final class AppModel {
             }
         }
         history = await historyStore.all
+        storage = Self.readStorage()
     }
 
     private static func readStorage() -> Storage? {

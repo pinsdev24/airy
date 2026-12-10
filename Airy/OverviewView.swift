@@ -1,3 +1,4 @@
+import CleanerKit
 import SwiftUI
 
 struct OverviewView: View {
@@ -5,27 +6,79 @@ struct OverviewView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
+            VStack(spacing: 26) {
                 if model.fullDiskAccess == .denied { FullDiskAccessBanner() }
                 StorageRing(storage: model.storage)
-                    .frame(width: 240, height: 240)
-                Button {
-                } label: {
-                    Text("Scan").font(.title3.weight(.semibold)).frame(minWidth: 140)
+                    .frame(width: 230, height: 230)
+                if model.runningJob == .smart {
+                    VStack(spacing: 8) {
+                        ProgressView()
+                        Text(model.progress.phase).font(.headline)
+                        Text(model.display(model.progress.location)).font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(1).truncationMode(.middle).frame(maxWidth: 420)
+                        Button("Stop") { model.stopScan() }
+                    }
+                } else {
+                    Button {
+                        model.scan(.smart)
+                    } label: {
+                        Text(model.report.hasResults ? "Scan Again" : "Scan").font(.title3.weight(.semibold)).frame(minWidth: 140)
+                    }
+                    .controlSize(.extraLarge)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(model.runningJob != nil || model.scanner == nil)
                 }
-                .controlSize(.extraLarge)
-                .buttonStyle(.borderedProminent)
-                .disabled(true)
-                .help("Scanning arrives with the first beta.")
-                Text(Destination.smartScan.summary)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                if let error = model.scanError { Text(error).foregroundStyle(.secondary) }
+                if model.report.hasResults {
+                    ResultsGrid()
+                } else {
+                    Text(Destination.smartScan.summary)
+                        .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
             }
             .padding(40)
             .frame(maxWidth: .infinity)
         }
         .navigationTitle("Smart Scan")
         .task { await model.refresh() }
+    }
+}
+
+/// What the Smart Scan found, one tile per screen.
+struct ResultsGrid: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let report = model.report
+        VStack(spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 12)], spacing: 12) {
+                tile(.junk, bytes: report.junkBytes ?? 0, detail: "\(report.junkItems.count) items")
+                tile(.large, bytes: report.large?.items.totalBytes ?? 0,
+                     detail: "\(report.large?.items.count ?? 0) files in \(report.largeFolder.map(model.display) ?? "Downloads")")
+                tile(.duplicates, bytes: report.duplicateBytes, detail: "\(report.duplicates?.items.count ?? 0) groups")
+                tile(.uninstaller, bytes: report.leftoverBytes, detail: "\(report.apps?.items.count ?? 0) apps, Library files")
+            }
+            .frame(maxWidth: 860)
+            DeniedNotice(denied: report.denied).frame(maxWidth: 860)
+        }
+    }
+
+    private func tile(_ destination: Destination, bytes: Int64, detail: String) -> some View {
+        Button {
+            model.destination = destination
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(destination.title, systemImage: destination.symbol).font(.headline)
+                Text(bytes.formatted(.byteCount(style: .file)))
+                    .font(.system(size: 26, weight: .semibold, design: .rounded)).monospacedDigit()
+                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -40,10 +93,11 @@ struct StorageRing: View {
                 .stroke(AngularGradient(colors: [Color("AccentColor"), .cyan, Color("AccentColor")], center: .center),
                         style: StrokeStyle(lineWidth: 18, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .animation(.smooth, value: storage)
             VStack(spacing: 4) {
                 if let storage {
                     Text(storage.available.formatted(.byteCount(style: .file)))
-                        .font(.system(size: 34, weight: .semibold, design: .rounded))
+                        .font(.system(size: 32, weight: .semibold, design: .rounded))
                     Text("available of \(storage.total.formatted(.byteCount(style: .file)))")
                         .font(.callout).foregroundStyle(.secondary)
                 } else {

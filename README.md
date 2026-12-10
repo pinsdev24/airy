@@ -5,7 +5,7 @@ A free, open-source cleaner for macOS, built natively in Swift and SwiftUI.
 
 Airy finds caches, logs, large and duplicate files, and app leftovers. It never deletes anything: every item goes to the Trash and is listed in History, where you can put it back.
 
-> Airy is early. The safety engine and app shell are in place; scanning arrives with the first beta.
+> Airy is early. Smart Scan, System Junk, Large & Old Files, Duplicates, the Uninstaller and History are in place; the Space Map is next.
 
 ## How Airy keeps your files safe
 
@@ -20,6 +20,8 @@ Airy finds caches, logs, large and duplicate files, and app leftovers. It never 
 macOS 15 Sequoia or later.
 
 ## Build from source
+
+You need Xcode 16 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen), which generates the Xcode project.
 
 ```sh
 brew install xcodegen
