@@ -17,6 +17,7 @@ final class AppModel {
         case smart, junk, apps
         case large(String)
         case duplicates(String)
+        case spaceMap(String)
     }
 
     var destination: Destination? = .smartScan
@@ -107,13 +108,19 @@ final class AppModel {
         case .duplicates(let folder):
             found.duplicates = try scanner.duplicates(in: folder, activity: activity)
             found.duplicateFolder = folder
+        case .spaceMap(let folder):
+            found.spaceMap = try scanner.spaceMap(of: folder, activity: activity)
         }
         return found
     }
 
     private func merge(_ found: ScanReport, from job: Job) {
         switch job {
-        case .smart: report = found
+        case .smart:
+            let map = report.spaceMap
+            report = found
+            report.spaceMap = map
+        case .spaceMap: report.spaceMap = found.spaceMap
         case .junk: report.junk = found.junk
         case .apps:
             report.apps = found.apps

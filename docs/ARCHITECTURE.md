@@ -23,7 +23,9 @@ This carries over the rules from the earlier Electron app, tidy-grove, whose eng
 - **Duplicates:** same size, then a hash of the first and last 32 KB, then a full SHA-256, each read re-checking the file's identity. The oldest copy is kept. A copy's size is its APFS private size, so clones, which free nothing, are not offered.
 - **Apps:** `.app` bundles in `/Applications` and `~/Applications`, read from a size-capped Info.plist, with their files in nine Library folders. Caches named after apps that are gone are offered as leftovers, but only when every app could be read.
 
+- **Space map:** read-only sizes of a folder's children, three levels deep, biggest first. Folders below that are mapped when opened.
+
 ## Coming next
 
-- Space map.
+- Signed, notarized releases with in-app updates.
 - A privileged helper for system-wide cleanup (v1.x), installed with `SMAppService`, reached over XPC, checking the caller's code signature and running only a fixed list of operations.

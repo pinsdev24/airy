@@ -10,6 +10,8 @@ public struct ScanReport: Sendable {
     public var apps: ScanSection<InstalledApp>?
     /// Caches of apps that are no longer installed.
     public var leftovers: [CleanupTarget] = []
+    /// What fills the disk. Read-only.
+    public var spaceMap: SpaceNode?
 
     public init() {}
 
@@ -61,17 +63,18 @@ public struct ScanReport: Sendable {
 }
 
 extension DiskScanner {
-    /// The one-button scan: apps and their leftovers, junk tagged with owner apps, and large files and duplicates in Downloads.
+    /// The one-button scan: apps and their leftovers, junk tagged with owner apps,
+    /// large files across the home folder, and duplicates in Downloads.
     public func smartScan(activity: ScanActivity? = nil) throws -> ScanReport {
         var report = ScanReport()
         let appScan = try apps(activity: activity)
         report.apps = appScan.apps
         report.leftovers = appScan.leftovers
         report.junk = try junk(apps: appScan.installed, activity: activity)
+        report.large = try largeFiles(in: home.path, activity: activity)
+        report.largeFolder = home.path
         let downloads = home.path + "/Downloads"
         if home.child(downloads) != nil {
-            report.large = try largeFiles(in: downloads, activity: activity)
-            report.largeFolder = downloads
             report.duplicates = try duplicates(in: downloads, activity: activity)
             report.duplicateFolder = downloads
         }

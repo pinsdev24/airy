@@ -52,16 +52,33 @@ struct ResultsGrid: View {
         let report = model.report
         VStack(spacing: 12) {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 12)], spacing: 12) {
-                tile(.junk, bytes: report.junkBytes ?? 0, detail: "\(report.junkItems.count) items")
-                tile(.large, bytes: report.large?.items.totalBytes ?? 0,
-                     detail: "\(report.large?.items.count ?? 0) files in \(report.largeFolder.map(model.display) ?? "Downloads")")
-                tile(.duplicates, bytes: report.duplicateBytes, detail: "\(report.duplicates?.items.count ?? 0) groups")
-                tile(.uninstaller, bytes: report.leftoverBytes, detail: "\(report.apps?.items.count ?? 0) apps, Library files")
+                tile(.junk, bytes: report.junkBytes ?? 0, detail: junkDetail)
+                tile(.large, bytes: report.large?.items.totalBytes ?? 0, detail: largeDetail)
+                tile(.duplicates, bytes: report.duplicateBytes, detail: duplicatesDetail)
+                tile(.uninstaller, bytes: report.appBytes, detail: appsDetail)
             }
             .frame(maxWidth: 860)
             DeniedNotice(denied: report.denied).frame(maxWidth: 860)
         }
     }
+
+    private var junkDetail: String { Self.count(model.report.junkItems.count, "item") }
+
+    private var largeDetail: String {
+        let folder = model.report.largeFolder.map(model.display) ?? "your home folder"
+        return Self.count(model.report.large?.items.count ?? 0, "file") + " in " + folder
+    }
+
+    private var duplicatesDetail: String {
+        let folder = model.report.duplicateFolder.map(model.display) ?? "Downloads"
+        return Self.count(model.report.duplicates?.items.count ?? 0, "group") + " in " + folder
+    }
+
+    private var appsDetail: String {
+        Self.count(model.report.apps?.items.count ?? 0, "app") + ", with their Library files"
+    }
+
+    static func count(_ n: Int, _ noun: String) -> String { "\(n) \(noun)\(n == 1 ? "" : "s")" }
 
     private func tile(_ destination: Destination, bytes: Int64, detail: String) -> some View {
         Button {
@@ -69,8 +86,9 @@ struct ResultsGrid: View {
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Label(destination.title, systemImage: destination.symbol).font(.headline)
-                Text(bytes.formatted(.byteCount(style: .file)))
+                Text(bytes > 0 ? bytes.formatted(.byteCount(style: .file)) : "Nothing found")
                     .font(.system(size: 26, weight: .semibold, design: .rounded)).monospacedDigit()
+                    .foregroundStyle(bytes > 0 ? .primary : .secondary)
                 Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

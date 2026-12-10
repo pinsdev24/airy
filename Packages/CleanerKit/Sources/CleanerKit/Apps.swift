@@ -86,7 +86,6 @@ extension DiskScanner {
         let walker = Walker(budget: budget)
         try activity?.stage("Finding apps")
         let (found, installed) = try listApps(walker)
-        let complete = !budget.limited && budget.skipped == 0
 
         var roots: [String: Boundary] = [:]
         for (folder, _, _) in Self.relatedFolders {
@@ -103,7 +102,8 @@ extension DiskScanner {
             let bytes = try walker.bytes(of: app.entry)
             let bundle = target(app.entry, in: app.root, kind: .app, bytes: bytes, ownerApp: app.entry.path)
             var related: [CleanupTarget] = []
-            if let id, let key, !key.hasPrefix("com.apple."), installed.path(for: key) == app.entry.path, complete {
+            // Library files are matched by exact identifier, and only for an identifier no other found app shares.
+            if let id, let key, !key.hasPrefix("com.apple."), installed.path(for: key) == app.entry.path {
                 related = try relatedFiles(id: id, app: app.entry.path, roots: roots, walker)
             }
             apps.append(InstalledApp(bundle: bundle, identifier: id, version: app.info.version, related: related))

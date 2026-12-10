@@ -9,7 +9,7 @@ extension ScanReport {
     var junkItems: [CleanupTarget] { (junk?.items ?? []) + leftovers }
     var junkBytes: Int64? { junk == nil && leftovers.isEmpty ? nil : junkItems.totalBytes }
     var duplicateBytes: Int64 { duplicates?.items.reduce(0) { $0 + $1.reclaimable } ?? 0 }
-    var leftoverBytes: Int64 { apps?.items.reduce(0) { $0 + $1.related.totalBytes } ?? 0 }
+    var appBytes: Int64 { apps?.items.reduce(0) { $0 + $1.totalBytes } ?? 0 }
     var hasResults: Bool { junk != nil || large != nil || duplicates != nil || apps != nil }
 
     /// Folders macOS refused to open in any section of this report.
