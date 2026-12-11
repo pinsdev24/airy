@@ -193,9 +193,13 @@ struct ResultRow: View {
     var badge: (text: String, tint: Color)?
     var showsKind = true
     var showsDate = true
+    /// Items inside a group sit further in, under the group's icon, with a line in the group's colour.
+    var nested = true
     @State private var hovering = false
 
     private var selected: Bool { selection.contains(item.id) }
+    /// Lines an item's checkbox up under its group's icon.
+    static let indent: CGFloat = 27
 
     /// A cache that belongs to an installed app shows that app's name and icon.
     private var ownerApp: String? { item.kind == .cache ? item.ownerApp : nil }
@@ -240,12 +244,20 @@ struct ResultRow: View {
             .opacity(hovering ? 1 : 0)
             .help("Show in Finder")
         }
-        .padding(.horizontal, Theme.Space.xl)
+        .padding(.leading, Theme.Space.xl + (nested ? Self.indent : 0))
+        .padding(.trailing, Theme.Space.xl)
         .padding(.vertical, 7)
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous)
                 .fill(selected ? tint.opacity(0.07) : hovering ? Color.primary.opacity(0.04) : .clear)
-                .padding(.horizontal, Theme.Space.s)
+                .padding(.leading, nested ? Theme.Space.xl + Self.indent - Theme.Space.s : Theme.Space.s)
+                .padding(.trailing, Theme.Space.s)
+        }
+        .overlay(alignment: .leading) {
+            if nested {
+                Rectangle().fill(tint.opacity(0.35)).frame(width: 2)
+                    .padding(.leading, Theme.Space.xl + 6.5)
+            }
         }
         .contentShape(.rect)
         .onHover { hovering = $0 }
