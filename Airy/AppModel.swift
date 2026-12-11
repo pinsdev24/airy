@@ -39,6 +39,8 @@ final class AppModel {
     var showOnboarding = false
     /// Set while capturing screenshots, so nothing touches the real disk.
     let isDemo: Bool
+    /// In screenshots, the bundle identifiers to show as open apps.
+    var demoRunningApps: Set<String> = []
 
     let scanner: DiskScanner?
     private let historyStore: CleanupHistory?

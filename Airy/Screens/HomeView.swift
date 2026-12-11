@@ -472,7 +472,7 @@ private struct GlassNote: View {
     var body: some View {
         HStack(spacing: Theme.Space.m) {
             Image(systemName: symbol).font(.title3).foregroundStyle(tint)
-            Text(text).font(.callout).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(.callout).lineLimit(3)
             Spacer(minLength: Theme.Space.s)
             if let action {
                 Button(action.0, action: action.1).buttonStyle(GlassButtonStyle())

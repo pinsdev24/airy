@@ -60,6 +60,12 @@ final class SnapshotDriver {
             Shot(name: "10-duplicates") { model, _ in model.destination = .duplicates },
             Shot(name: "11-uninstaller") { model, _ in model.destination = .uninstaller },
             Shot(name: "12-uninstaller-dark", dark: true) { model, _ in model.destination = .uninstaller },
+            Shot(name: "12b-uninstaller-open-app") { model, demo in
+                // The biggest app, shown first, is open: its warning must not push the window around.
+                let biggest = demo.report.apps?.items.max { $0.totalBytes < $1.totalBytes }
+                model.demoRunningApps = Set([biggest?.identifier].compactMap { $0 })
+                model.destination = .uninstaller
+            },
             Shot(name: "13-spacemap") { model, _ in model.destination = .spaceMap },
             Shot(name: "14-spacemap-dark", dark: true) { model, _ in model.destination = .spaceMap },
             Shot(name: "15-spacemap-scanning", wait: .milliseconds(1800)) { model, demo in
@@ -130,6 +136,7 @@ final class SnapshotDriver {
 
     private func reset() {
         model.showOnboarding = false
+        model.demoRunningApps = []
         model.runningJob = nil
         model.progress = ScanActivity.Progress()
         model.cleanupSummary = nil

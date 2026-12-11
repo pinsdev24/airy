@@ -345,7 +345,9 @@ struct Banner: View {
     var body: some View {
         HStack(spacing: Theme.Space.m) {
             Image(systemName: symbol).foregroundStyle(tint).font(.title3)
-            Text(text).font(.callout).fixedSize(horizontal: false, vertical: true)
+            // No fixedSize here: a text that may grow without limit as the width shrinks
+            // raises the window's minimum height, and pushes the whole window off screen.
+            Text(text).font(.callout).lineLimit(3)
             Spacer(minLength: Theme.Space.s)
             if let action {
                 Button(action.title, action: action.run).buttonStyle(PillButtonStyle(tint: tint, prominent: false))

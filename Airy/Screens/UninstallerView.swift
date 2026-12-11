@@ -160,11 +160,13 @@ private struct AppListRow: View {
 }
 
 private struct AppDetail: View {
+    @Environment(AppModel.self) private var model
     let app: InstalledApp
     @Binding var selection: Set<UUID>
 
     private var isRunning: Bool {
         guard let identifier = app.identifier else { return false }
+        if model.isDemo { return model.demoRunningApps.contains(identifier) }
         return !NSRunningApplication.runningApplications(withBundleIdentifier: identifier).isEmpty
     }
 
@@ -201,7 +203,8 @@ private struct AppDetail: View {
                     }
                     HStack(spacing: 6) {
                         Chip(text: "App \(app.bundle.bytes.sizeText)", tint: Destination.uninstaller.tint)
-                        Chip(text: "Library \(app.related.totalBytes.sizeText)", tint: .secondary)
+                        Chip(text: app.related.isEmpty ? "No Library files" : "Library \(app.related.totalBytes.sizeText)",
+                             tint: .secondary)
                         if isRunning { Chip(text: "Open now", tint: Theme.caution) }
                     }
                 }
@@ -216,7 +219,7 @@ private struct AppDetail: View {
             }
             .padding(Theme.Space.xl)
             if isRunning {
-                Banner(style: .warning, text: "\(app.bundle.name) is open. Quit it first: Airy leaves the files of open apps alone.")
+                Banner(style: .warning, text: "\(app.bundle.name) is open. Quit it before uninstalling, because Airy leaves the files of open apps alone.")
                     .padding(.horizontal, Theme.Space.xl)
                     .padding(.bottom, Theme.Space.m)
             }
