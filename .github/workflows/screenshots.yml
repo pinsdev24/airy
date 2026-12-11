@@ -1,0 +1,52 @@
+name: Screenshots
+
+# Airy saves a picture of every screen with sample data (AIRY_SNAPSHOTS), for design review.
+# Kept apart from CI: Apple silicon runners are sometimes unavailable, which should not turn CI red.
+on:
+  pull_request:
+    paths: ["Airy/**", "project.yml", ".github/workflows/screenshots.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    # Apple silicon only: on the Intel runners Metal has no device, and SwiftUI aborts on launch.
+    strategy:
+      matrix:
+        runner: [macos-15]
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build the app (unsigned)
+        run: xcodebuild -version && make build
+      - name: Capture every screen
+        run: |
+          mkdir -p snapshots
+          # macOS has no timeout(1); perl's alarm stops the app if it hangs.
+          AIRY_SNAPSHOTS="$PWD/snapshots" perl -e 'alarm shift; exec @ARGV' 300 \
+            build/Build/Products/Debug/Airy.app/Contents/MacOS/Airy || echo "Airy exited with status $?"
+          ls -la snapshots
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.runner }}
+          path: snapshots
+          if-no-files-found: warn
+      - name: Print screenshots into the log
+        if: always()
+        run: |
+          # The upload above is for people; this copy in the log is for reviewers who can only read logs.
+          shopt -s nullglob
+          for file in snapshots/*.png; do
+            name=$(basename "$file" .png)
+            sips -s format jpeg -s formatOptions 80 "$file" --out "$RUNNER_TEMP/$name.jpg" >/dev/null
+            base64 -i "$RUNNER_TEMP/$name.jpg" | fold -w 4000 | sed "s/^/SNAP $name /"
+          done

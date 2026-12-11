@@ -12,6 +12,17 @@ public struct SpaceNode: Identifiable, Sendable {
     public var otherBytes: Int64
     /// Children were measured but not kept because the map stops at this depth.
     public var isTruncated: Bool
+
+    public init(path: String, name: String, bytes: Int64, isDirectory: Bool, children: [SpaceNode] = [],
+                otherBytes: Int64 = 0, isTruncated: Bool = false) {
+        self.path = path
+        self.name = name
+        self.bytes = bytes
+        self.isDirectory = isDirectory
+        self.children = children
+        self.otherBytes = otherBytes
+        self.isTruncated = isTruncated
+    }
 }
 
 extension DiskScanner {

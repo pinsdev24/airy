@@ -160,4 +160,13 @@ import Foundation
         #expect(map.bytes == map.children.reduce(FileIdentity.read(home)!.allocatedBytes) { $0 + $1.bytes } + map.otherBytes)
         #expect(try scanner.spaceMap(of: box.root) == nil)
     }
+
+    @Test func smartScanReportsEachStep() throws {
+        try box.folder("home/Downloads")
+        let activity = ScanActivity()
+        #expect(activity.progress.step == -1)
+        let report = try scanner.smartScan(activity: activity)
+        #expect(activity.progress.step == 3)
+        #expect(report.apps != nil && report.junk != nil && report.large != nil && report.duplicates != nil)
+    }
 }

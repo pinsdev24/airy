@@ -9,6 +9,11 @@ public struct DuplicateGroup: Identifiable, Sendable {
     public var copies: [CleanupTarget]
     /// What moving every copy would actually free. APFS clones share blocks, so they add nothing.
     public var reclaimable: Int64 { copies.reduce(0) { $0 + $1.bytes } }
+
+    public init(keeper: CleanupTarget, copies: [CleanupTarget]) {
+        self.keeper = keeper
+        self.copies = copies
+    }
 }
 
 extension DiskScanner {

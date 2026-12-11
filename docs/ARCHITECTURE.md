@@ -25,6 +25,12 @@ This carries over the rules from the earlier Electron app, tidy-grove, whose eng
 
 - **Space map:** read-only sizes of a folder's children, three levels deep, biggest first. Folders below that are mapped when opened.
 
+## App
+
+- `Airy/Design`: the visual language in one place. `Theme` holds colours (sky by day, deep blue by night, one tint per tool), the spacing scale, corner radii, rounded display type and the shared spring. `Components` holds the pieces every screen uses: icon tiles, pill buttons, glass, the bubble field, tool headers, intros, scan progress and banners.
+- `Airy/Screens`: one file per screen. Every cleaning tool uses `ToolScreen`: an intro before the first scan, live progress while scanning, then a header with the total and grouped, searchable results with a cleanup bar.
+- `Airy/Snapshots`: when `AIRY_SNAPSHOTS=<folder>` is set, Airy fills itself with sample results built in a throwaway temporary folder (`DemoData`), saves a picture of every screen there (`SnapshotDriver`) and quits. The Screenshots workflow runs this on pull requests that touch the app and uploads the pictures, so a design change can be reviewed from the pull request. It never reads or writes the real home folder.
+
 ## Coming next
 
 - Signed, notarized releases with in-app updates.

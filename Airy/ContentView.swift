@@ -55,7 +55,7 @@ struct ContentView: View {
                 Section("Clean") {
                     row(.junk, bytes: model.report.junkBytes)
                     row(.large, bytes: model.report.large?.items.totalBytes)
-                    row(.duplicates, bytes: model.report.duplicates?.items.reduce(0) { $0 + $1.reclaimable })
+                    row(.duplicates, bytes: model.report.duplicates == nil ? nil : model.report.duplicateBytes)
                     row(.uninstaller, bytes: model.report.apps == nil ? nil : model.report.appBytes)
                 }
                 Section("Explore") {
@@ -63,17 +63,29 @@ struct ContentView: View {
                     row(.history)
                 }
             }
-            .navigationSplitViewColumnWidth(min: 210, ideal: 230)
-        } detail: {
-            switch model.destination ?? .smartScan {
-            case .smartScan: OverviewView()
-            case .junk: JunkView()
-            case .large: LargeFilesView()
-            case .duplicates: DuplicatesView()
-            case .uninstaller: UninstallerView()
-            case .history: HistoryView()
-            case .spaceMap: SpaceMapView()
+            .safeAreaInset(edge: .bottom) {
+                SidebarStorage(storage: model.storage)
+                    .padding(Theme.Space.m)
             }
+            .navigationSplitViewColumnWidth(min: 220, ideal: 240)
+        } detail: {
+            Group {
+                switch model.destination ?? .smartScan {
+                case .smartScan: HomeView()
+                case .junk: JunkView()
+                case .large: LargeFilesView()
+                case .duplicates: DuplicatesView()
+                case .uninstaller: UninstallerView()
+                case .history: HistoryView()
+                case .spaceMap: SpaceMapView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .toolbar(removing: .title)
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        .sheet(isPresented: $model.showOnboarding) {
+            OnboardingView().environment(model)
         }
     }
 
@@ -82,28 +94,49 @@ struct ContentView: View {
             HStack {
                 Text(destination.title)
                 Spacer()
-                if let bytes, bytes > 0 {
-                    Text(bytes.formatted(.byteCount(style: .file)))
+                if isRunning(destination) {
+                    ProgressView().controlSize(.mini)
+                } else if let bytes, bytes > 0 {
+                    Text(bytes.sizeText)
                         .font(.caption).monospacedDigit().foregroundStyle(.secondary)
                 }
             }
         } icon: {
-            Image(systemName: destination.symbol)
+            IconTile(destination, size: 22)
         }
         .tag(destination)
     }
+
+    private func isRunning(_ destination: Destination) -> Bool {
+        guard let job = model.runningJob else { return false }
+        return switch (destination, job) {
+        case (.smartScan, .smart), (.junk, .junk), (.uninstaller, .apps), (.large, .large),
+             (.duplicates, .duplicates), (.spaceMap, .spaceMap): true
+        default: false
+        }
+    }
 }
 
-struct ComingSoonView: View {
-    let destination: Destination
+/// How full the disk is, at the foot of the sidebar.
+private struct SidebarStorage: View {
+    let storage: AppModel.Storage?
 
     var body: some View {
-        ContentUnavailableView {
-            Label(destination.title, systemImage: destination.symbol)
-        } description: {
-            Text(destination.summary)
-            Text("Coming in the first beta.").foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 6) {
+                Image(systemName: "internaldrive.fill").foregroundStyle(.secondary)
+                Text("Macintosh HD").font(.callout.weight(.semibold))
+                Spacer()
+                if let storage {
+                    Text(storage.usedFraction.formatted(.percent.precision(.fractionLength(0))))
+                        .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }
+            }
+            StorageBar(fraction: storage?.usedFraction ?? 0, height: 6)
+            Text(storage.map { "\($0.available.sizeText) free of \($0.total.sizeText)" } ?? "Reading your disk…")
+                .font(.caption).foregroundStyle(.secondary).monospacedDigit()
         }
-        .navigationTitle(destination.title)
+        .padding(Theme.Space.m)
+        .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 10, style: .continuous))
     }
 }

@@ -20,6 +20,13 @@ public struct InstalledApp: Identifiable, Sendable {
     public let version: String?
     public var related: [CleanupTarget]
     public var totalBytes: Int64 { related.reduce(bundle.bytes) { $0 + $1.bytes } }
+
+    public init(bundle: CleanupTarget, identifier: String?, version: String?, related: [CleanupTarget]) {
+        self.bundle = bundle
+        self.identifier = identifier
+        self.version = version
+        self.related = related
+    }
 }
 
 public struct AppScan: Sendable {

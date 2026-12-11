@@ -67,13 +67,17 @@ extension DiskScanner {
     /// large files across the home folder, and duplicates in Downloads.
     public func smartScan(activity: ScanActivity? = nil) throws -> ScanReport {
         var report = ScanReport()
+        activity?.begin(step: 0)
         let appScan = try apps(activity: activity)
         report.apps = appScan.apps
         report.leftovers = appScan.leftovers
+        activity?.begin(step: 1)
         report.junk = try junk(apps: appScan.installed, activity: activity)
+        activity?.begin(step: 2)
         report.large = try largeFiles(in: home.path, activity: activity)
         report.largeFolder = home.path
         let downloads = home.path + "/Downloads"
+        activity?.begin(step: 3)
         if home.child(downloads) != nil {
             report.duplicates = try duplicates(in: downloads, activity: activity)
             report.duplicateFolder = downloads
