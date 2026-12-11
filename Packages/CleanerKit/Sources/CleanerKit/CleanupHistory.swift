@@ -10,13 +10,19 @@ public actor CleanupHistory {
         public let bytes: Int64
         public let originalPath: String
         public let trashedPath: String?
+        /// Which item went to the Trash, so Airy never puts back a different item that later took its name there.
+        public let trashedDevice: Int32?
+        public let trashedInode: UInt64?
 
-        public init(name: String, kind: ItemKind, bytes: Int64, originalPath: String, trashedPath: String?) {
+        public init(name: String, kind: ItemKind, bytes: Int64, originalPath: String, trashedPath: String?,
+                    trashedDevice: Int32? = nil, trashedInode: UInt64? = nil) {
             self.name = name
             self.kind = kind
             self.bytes = bytes
             self.originalPath = originalPath
             self.trashedPath = trashedPath
+            self.trashedDevice = trashedDevice
+            self.trashedInode = trashedInode
         }
     }
 
@@ -33,11 +39,24 @@ public actor CleanupHistory {
     private let file: URL
     private var entries: [Entry]
 
-    /// Loads the history stored at `file`. A missing or unreadable file starts an empty history.
+    /// Loads the history stored at `file`. A missing file starts an empty history.
+    ///
+    /// A file that cannot be read as history is kept next to it under another name before a new history starts,
+    /// so the record of what is in the Trash is never overwritten.
     public init(file: URL) {
         self.file = file
-        let data = try? Data(contentsOf: file)
-        entries = data.flatMap { try? Self.decoder.decode([Entry].self, from: $0) } ?? []
+        guard let data = try? Data(contentsOf: file) else {
+            entries = []
+            return
+        }
+        if let decoded = try? Self.decoder.decode([Entry].self, from: data) {
+            entries = decoded
+        } else {
+            entries = []
+            let stamp = Int(Date().timeIntervalSince1970)
+            let aside = file.deletingPathExtension().appendingPathExtension("unreadable-\(stamp).json")
+            try? FileManager.default.moveItem(at: file, to: aside)
+        }
     }
 
     /// The default location, in Application Support.
@@ -60,14 +79,26 @@ public actor CleanupHistory {
     public func restore(_ id: UUID) throws(RestoreError) {
         guard let index = entries.firstIndex(where: { $0.id == id }) else { throw .unknownEntry }
         let entry = entries[index]
-        guard let trashed = entry.trashedPath, FileIdentity.read(trashed) != nil else { throw .notInTrash }
+        // Only an item still in a Trash folder, reached without links, and the very item Airy moved there.
+        guard let trashed = entry.trashedPath, Self.isInTrash(trashed), PathSafety.realPath(trashed) == trashed,
+              let now = FileIdentity.read(trashed), now.device == entry.trashedDevice, now.inode == entry.trashedInode
+        else { throw .notInTrash }
+        guard PathSafety.isNormalizedAbsolute(entry.originalPath) else { throw .moveFailed }
         guard FileIdentity.read(entry.originalPath) == nil else { throw .destinationTaken }
         let parent = URL(fileURLWithPath: entry.originalPath).deletingLastPathComponent().path
-        guard FileIdentity.read(parent)?.isDirectory == true else { throw .destinationFolderMissing }
+        // The folder it goes back to must be reached without links, so it cannot land somewhere else.
+        guard FileIdentity.read(parent)?.isDirectory == true, PathSafety.realPath(parent) == parent
+        else { throw .destinationFolderMissing }
         // rename(2) refuses to cross volumes and, with RENAME_EXCL, never replaces an existing item.
         guard renamex_np(trashed, entry.originalPath, UInt32(RENAME_EXCL)) == 0 else { throw .moveFailed }
         entries.remove(at: index)
         save()
+    }
+
+    /// Inside the user's Trash (`~/.Trash`) or a volume's (`/Volumes/Disk/.Trashes/501`).
+    static func isInTrash(_ path: String) -> Bool {
+        guard PathSafety.isNormalizedAbsolute(path) else { return false }
+        return PathSafety.components(path).dropLast().contains { $0 == ".Trash" || $0 == ".Trashes" }
     }
 
     private func save() {

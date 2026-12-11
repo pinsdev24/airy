@@ -6,16 +6,19 @@ extension Array where Element == CleanupTarget {
 }
 
 extension ScanReport {
-    var junkItems: [CleanupTarget] { (junk?.items ?? []) + leftovers }
     var junkBytes: Int64? { junk == nil && leftovers.isEmpty ? nil : junkItems.totalBytes }
     var duplicateBytes: Int64 { duplicates?.items.reduce(0) { $0 + $1.reclaimable } ?? 0 }
     var appBytes: Int64 { apps?.items.reduce(0) { $0 + $1.totalBytes } ?? 0 }
     var hasResults: Bool { junk != nil || large != nil || duplicates != nil || apps != nil }
-    /// What the Smart Scan could free: junk, large files and duplicate copies. Apps are listed apart.
-    var reclaimableBytes: Int64 { (junkBytes ?? 0) + (large?.items.totalBytes ?? 0) + duplicateBytes }
-    var reclaimableCount: Int {
-        junkItems.count + (large?.items.count ?? 0) + (duplicates?.items.reduce(0) { $0 + $1.copies.count } ?? 0)
+    /// What the Smart Scan could free: junk, duplicate copies and large files, each file once,
+    /// because a large file can also be a duplicate copy. Apps are listed apart.
+    private var reclaimableItems: [CleanupTarget] {
+        var seen = Set<String>()
+        let all = junkItems + (duplicates?.items.flatMap(\.copies) ?? []) + (large?.items ?? [])
+        return all.filter { seen.insert($0.path).inserted }
     }
+    var reclaimableBytes: Int64 { reclaimableItems.totalBytes }
+    var reclaimableCount: Int { reclaimableItems.count }
     /// When the oldest section of these results was scanned.
     var scannedAt: Date? { [junk?.scannedAt, large?.scannedAt, duplicates?.scannedAt, apps?.scannedAt].compactMap { $0 }.min() }
 

@@ -169,4 +169,17 @@ import Foundation
         #expect(activity.progress.step == 3)
         #expect(report.apps != nil && report.junk != nil && report.large != nil && report.duplicates != nil)
     }
+
+    @Test func smartScanListsEachLeftoverOnceSoAllJunkCanBeCleaned() throws {
+        _ = try makeApp("Example", id: "com.example.Example")
+        try box.file("home/Library/Caches/com.example.Example/blob", "cache")
+        try box.file("home/Library/Caches/com.gone.OldApp/blob", "left behind")
+        let report = try scanner.smartScan()
+        #expect(report.leftovers.map(\.name) == ["com.gone.OldApp"])
+        let paths = report.junkItems.map(\.path)
+        #expect(Set(paths).count == paths.count)
+        #expect(paths.filter { $0.hasSuffix("/com.gone.OldApp") }.count == 1)
+        let chosen = try Selection.resolve(report.junkItems.map(\.id), from: report.targets)
+        #expect(chosen.count == report.junkItems.count)
+    }
 }

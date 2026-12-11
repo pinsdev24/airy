@@ -1,3 +1,5 @@
+#if DEBUG
+// Screenshot mode exists in debug builds only (see AiryApp).
 import CleanerKit
 import Foundation
 
@@ -252,3 +254,4 @@ struct DemoData {
         }
     }
 }
+#endif

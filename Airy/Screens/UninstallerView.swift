@@ -182,7 +182,9 @@ private struct AppDetail: View {
         let library = kinds.compactMap { entry -> ItemGroup? in
             let (kind, title, symbol) = entry
             let items = app.related.filter { $0.kind == kind }
-            return items.isEmpty ? nil : ItemGroup(id: kind.rawValue, title: title, symbol: symbol, items: items)
+            // App data and containers can hold documents made in the app, so they say so.
+            let note: String? = kind == .support || kind == .container ? "May hold documents and settings you made in this app" : nil
+            return items.isEmpty ? nil : ItemGroup(id: kind.rawValue, title: title, symbol: symbol, note: note, items: items)
         }
         return [application] + library
     }
