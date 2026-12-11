@@ -1,3 +1,5 @@
+#if DEBUG
+// Screenshot mode exists in debug builds only (see AiryApp).
 import AppKit
 import CleanerKit
 import SwiftUI
@@ -211,3 +213,4 @@ final class SnapshotDriver {
         FileHandle.standardError.write(Data("SNAPSHOT \(message)\n".utf8))
     }
 }
+#endif

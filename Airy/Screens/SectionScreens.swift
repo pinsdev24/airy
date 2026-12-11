@@ -122,7 +122,7 @@ struct JunkView: View {
     @State private var selection: Set<UUID> = []
 
     private var groups: [ItemGroup] {
-        let junk = model.report.junk?.items ?? []
+        let junk = model.report.junkWithoutLeftovers
         return [
             ItemGroup(id: "cache", title: "Caches", symbol: "internaldrive",
                       note: "Apps rebuild these on their own when they need them",

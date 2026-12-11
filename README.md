@@ -11,9 +11,11 @@ Airy finds caches, logs, large and duplicate files, and app leftovers. It never 
 
 - **Trash only.** Cleanup uses Finder's own Trash, and History can put items back.
 - **Checked twice.** Each item is checked again right before it moves: same path with no symbolic links, same volume, same file. Anything that changed since the scan is left alone.
-- **No running apps.** Airy will not touch an app's files while that app is open, and if it cannot tell, it does not touch them.
+- **Nothing in use.** Airy will not touch an app's files while any part of that app runs, or any file a running program has open. If it cannot tell, it does not touch them.
 - **Duplicates keep one.** The copy you keep must still be intact before any other copy moves.
 - **Nothing leaves your Mac.** No accounts, no analytics, no network calls.
+
+Found a security issue? See [SECURITY.md](SECURITY.md).
 
 ## Requirements
 

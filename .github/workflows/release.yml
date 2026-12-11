@@ -18,6 +18,12 @@ jobs:
       - name: Test CleanerKit
         run: swift test --package-path Packages/CleanerKit
 
+      # Every third-party tool is installed and run before any signing secret reaches this machine.
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
       - name: Import the Developer ID certificate
         env:
           P12: ${{ secrets.DEVELOPER_ID_P12 }}
@@ -38,8 +44,6 @@ jobs:
         env:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          brew install xcodegen
-          xcodegen generate
           MARKETING="${VERSION#v}"
           xcodebuild -project Airy.xcodeproj -scheme Airy -configuration Release \
             -archivePath build/Airy.xcarchive archive \
@@ -59,6 +63,13 @@ jobs:
           xcodebuild -exportArchive -archivePath build/Airy.xcarchive \
             -exportOptionsPlist build/ExportOptions.plist -exportPath build/export
           codesign --verify --deep --strict --verbose=2 build/export/Airy.app
+          # Full Disk Access makes Airy powerful, so the release must keep the hardened runtime
+          # and carry no entitlement that would let other code attach to it or load into it.
+          codesign -dv build/export/Airy.app 2>&1 | grep -q "flags=.*runtime" || { echo "Hardened runtime is off"; exit 1; }
+          if codesign -d --entitlements - --xml build/export/Airy.app 2>/dev/null \
+              | grep -E "get-task-allow|disable-library-validation|allow-dyld-environment-variables|allow-unsigned-executable-memory"; then
+            echo "The release carries an unsafe entitlement"; exit 1
+          fi
 
       - name: Notarize the app and build the DMG
         env:
@@ -81,10 +92,15 @@ jobs:
           xcrun notarytool submit "$DMG" "${NOTARY[@]}"
           xcrun stapler staple "$DMG"
           spctl --assess --type open --context context:primary-signature --verbose "$DMG"
-          rm "$KEY"
           echo "DMG=$DMG" >> "$GITHUB_ENV"
 
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$VERSION" "$DMG" --title "Airy ${VERSION#v}" --generate-notes --draft
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/notary.p8"

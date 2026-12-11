@@ -307,7 +307,7 @@ struct CleanupBar: View {
                 }
             }
         } message: {
-            Text("Airy checks each item again first, and leaves alone anything that changed or belongs to an open app. You can put items back from History.")
+            Text("Airy checks each item again first, and leaves alone anything that changed, is in use, or belongs to an open app. You can put items back from History.")
         }
     }
 }

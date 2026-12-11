@@ -25,6 +25,15 @@ public struct ScanReport: Sendable {
         return Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
+    /// Junk from the junk scan, without the caches that are also listed as leftovers of removed apps.
+    public var junkWithoutLeftovers: [CleanupTarget] {
+        let leftoverPaths = Set(leftovers.map(\.path))
+        return (junk?.items ?? []).filter { !leftoverPaths.contains($0.path) }
+    }
+
+    /// Junk and leftovers together, each path once, so all of it can be chosen in one cleanup.
+    public var junkItems: [CleanupTarget] { junkWithoutLeftovers + leftovers }
+
     /// App bundles by path, so cleanup can check an owner app is unchanged.
     public var appBundles: [String: VerifiedFile] {
         Dictionary((apps?.items ?? []).map { ($0.bundle.path, $0.bundle.file) }, uniquingKeysWith: { first, _ in first })

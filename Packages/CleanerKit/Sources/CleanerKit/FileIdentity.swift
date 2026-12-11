@@ -13,6 +13,8 @@ public struct FileIdentity: Hashable, Sendable {
     public let linkCount: UInt16
     public let modified: Timestamp
     public let changed: Timestamp
+    /// BSD file flags (`st_flags`).
+    public let flags: UInt32
 
     public struct Timestamp: Hashable, Sendable, Comparable {
         public let seconds: Int
@@ -32,6 +34,7 @@ public struct FileIdentity: Hashable, Sendable {
         linkCount = info.st_nlink
         modified = Timestamp(seconds: info.st_mtimespec.tv_sec, nanoseconds: info.st_mtimespec.tv_nsec)
         changed = Timestamp(seconds: info.st_ctimespec.tv_sec, nanoseconds: info.st_ctimespec.tv_nsec)
+        flags = info.st_flags
     }
 
     /// Reads the item at `path` without following a final symbolic link.
@@ -46,6 +49,9 @@ public struct FileIdentity: Hashable, Sendable {
     public var isDirectory: Bool { type == S_IFDIR }
     public var isRegularFile: Bool { type == S_IFREG }
     public var isSymbolicLink: Bool { type == S_IFLNK }
+
+    /// Protected by System Integrity Protection (SF_RESTRICTED), so it can never be moved.
+    public var isSystemProtected: Bool { flags & 0x0008_0000 != 0 }
 
     /// Bytes actually allocated on disk, which is what cleaning frees.
     public var allocatedBytes: Int64 { blocks * 512 }

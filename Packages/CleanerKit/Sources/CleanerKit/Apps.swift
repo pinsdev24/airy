@@ -106,6 +106,8 @@ extension DiskScanner {
             let id = app.info.identifier
             let key = id?.lowercased()
             if key == Self.ownBundleIdentifier || app.entry.name == "Airy.app" { continue }
+            // Apps that ship with macOS are protected by the system and cannot be removed, so they are not offered.
+            if app.entry.identity.isSystemProtected { continue }
             let bytes = try walker.bytes(of: app.entry)
             let bundle = target(app.entry, in: app.root, kind: .app, bytes: bytes, ownerApp: app.entry.path)
             var related: [CleanupTarget] = []
