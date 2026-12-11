@@ -205,7 +205,6 @@ private struct AppDetail: View {
                         Chip(text: "App \(app.bundle.bytes.sizeText)", tint: Destination.uninstaller.tint)
                         Chip(text: app.related.isEmpty ? "No Library files" : "Library \(app.related.totalBytes.sizeText)",
                              tint: .secondary)
-                        if isRunning { Chip(text: "Open now", tint: Theme.caution) }
                     }
                 }
                 Spacer(minLength: Theme.Space.l)

@@ -13,10 +13,10 @@ concurrency:
 
 jobs:
   capture:
+    # Apple silicon only: on the Intel runners Metal has no device, and SwiftUI aborts on launch.
     strategy:
-      fail-fast: false
       matrix:
-        runner: [macos-15, macos-15-intel]
+        runner: [macos-15]
     runs-on: ${{ matrix.runner }}
     continue-on-error: true
     timeout-minutes: 30
