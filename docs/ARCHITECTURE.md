@@ -33,7 +33,8 @@ This carries over the rules from the earlier Electron app, tidy-grove, whose eng
 - `Airy/Screens`: one file per screen. Every cleaning tool uses `ToolScreen`: an intro before the first scan, live progress while scanning, then a header with the total and grouped, searchable results with a cleanup bar.
 - `Airy/Snapshots`: when `AIRY_SNAPSHOTS=<folder>` is set, Airy fills itself with sample results built in a throwaway temporary folder (`DemoData`), saves a picture of every screen there (`SnapshotDriver`) and quits. The Screenshots workflow runs this on pull requests that touch the app and uploads the pictures, so a design change can be reviewed from the pull request. It never reads or writes the real home folder.
 
+- `Airy/Updates.swift`: Sparkle 2, pinned to an exact version. Updates and the feed are signed with an EdDSA key, and Sparkle verifies an update before unpacking it (`SUVerifyUpdateBeforeExtraction`, `SURequireSignedFeed`). Debug builds and builds without the public key never check. See `docs/RELEASING.md`.
+
 ## Coming next
 
-- Signed, notarized releases with in-app updates.
 - A privileged helper for system-wide cleanup (v1.x), installed with `SMAppService`, reached over XPC, checking the caller's code signature and running only a fixed list of operations.

@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct AiryApp: App {
     @State private var model: AppModel
+    @State private var updates = Updates()
     #if DEBUG
     private let snapshots: SnapshotDriver?
     #else
@@ -39,6 +40,12 @@ struct AiryApp: App {
         }
         .defaultSize(width: 1180, height: 760)
         .windowToolbarStyle(.unified)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { updates.check() }
+                    .disabled(!updates.canCheck)
+            }
+        }
 
         MenuBarExtra {
             MenuBarView().environment(model)

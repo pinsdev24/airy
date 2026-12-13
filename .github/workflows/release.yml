@@ -23,6 +23,9 @@ jobs:
         run: |
           brew install xcodegen
           xcodegen generate
+          # Fetch Sparkle now too. SwiftPM checks its binary against the checksum in Sparkle's own manifest.
+          xcodebuild -resolvePackageDependencies -project Airy.xcodeproj -scheme Airy \
+            -clonedSourcePackagesDirPath build/SourcePackages
 
       - name: Import the Developer ID certificate
         env:
@@ -48,7 +51,7 @@ jobs:
           MARKETING="${VERSION#v}"
           MARKETING="${MARKETING%%-*}"
           xcodebuild -project Airy.xcodeproj -scheme Airy -configuration Release \
-            -archivePath build/Airy.xcarchive archive \
+            -archivePath build/Airy.xcarchive -clonedSourcePackagesDirPath build/SourcePackages archive \
             MARKETING_VERSION="$MARKETING" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Developer ID Application" OTHER_CODE_SIGN_FLAGS="--timestamp"
@@ -65,6 +68,9 @@ jobs:
           xcodebuild -exportArchive -archivePath build/Airy.xcarchive \
             -exportOptionsPlist build/ExportOptions.plist -exportPath build/export
           codesign --verify --deep --strict --verbose=2 build/export/Airy.app
+          # Updates must be verifiable: a release without the public EdDSA key could never update safely.
+          KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" build/export/Airy.app/Contents/Info.plist 2>/dev/null || true)
+          [ -n "$KEY" ] || { echo "SPARKLE_PUBLIC_KEY is empty in project.yml"; exit 1; }
           # Full Disk Access makes Airy powerful, so the release must keep the hardened runtime
           # and carry no entitlement that would let other code attach to it or load into it.
           codesign -dv build/export/Airy.app 2>&1 | grep -q "flags=.*runtime" || { echo "Hardened runtime is off"; exit 1; }
@@ -119,14 +125,62 @@ jobs:
           spctl --assess --type open --context context:primary-signature --verbose "$DMG"
           echo "DMG=$DMG" >> "$GITHUB_ENV"
 
+      - name: Sign the update feed
+        env:
+          SPARKLE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          # The appcast lists this version for Sparkle; generate_appcast signs the DMG entry and the feed itself.
+          # The key goes in through stdin, never on the command line.
+          mkdir -p build/feed && cp "$DMG" build/feed/
+          printf '%s' "$SPARKLE_KEY" | build/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast \
+            --ed-key-file - --download-url-prefix "https://github.com/${GITHUB_REPOSITORY}/releases/download/${VERSION}/" \
+            build/feed
+          grep -q 'sparkle:edSignature' build/feed/appcast.xml || { echo "The appcast entry is not signed"; exit 1; }
+          cat build/feed/appcast.xml
+
+      - name: Write the Homebrew cask
+        run: |
+          SHA=$(shasum -a 256 "$DMG" | cut -d' ' -f1)
+          cat > build/airy.rb <<CASK
+          cask "airy" do
+            version "${VERSION#v}"
+            sha256 "$SHA"
+
+            url "https://github.com/${GITHUB_REPOSITORY}/releases/download/v#{version}/Airy-#{version}.dmg"
+            name "Airy"
+            desc "Open-source Mac cleaner that only ever moves files to the Trash"
+            homepage "https://github.com/${GITHUB_REPOSITORY}"
+
+            livecheck do
+              url :url
+              strategy :github_latest
+            end
+
+            auto_updates true
+            depends_on macos: ">= :sequoia"
+
+            app "Airy.app"
+
+            zap trash: [
+              "~/Library/Application Support/Airy",
+              "~/Library/Caches/io.github.pinsdev24.airy",
+              "~/Library/HTTPStorages/io.github.pinsdev24.airy",
+              "~/Library/Preferences/io.github.pinsdev24.airy.plist",
+            ]
+          end
+          CASK
+          cat build/airy.rb
+
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Always a draft, so a person checks it before anyone can download it.
+          # Sparkle and Homebrew only see a release once it is published and marked latest.
           FLAGS=(--draft --generate-notes)
           case "$VERSION" in *-*) FLAGS+=(--prerelease) ;; esac
-          gh release create "$VERSION" "$DMG" --title "Airy ${VERSION#v}" "${FLAGS[@]}"
+          gh release create "$VERSION" "$DMG" build/feed/appcast.xml build/airy.rb \
+            --title "Airy ${VERSION#v}" "${FLAGS[@]}"
 
       - name: Remove signing material
         if: always()
