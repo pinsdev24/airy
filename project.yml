@@ -14,7 +14,8 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     DEAD_CODE_STRIPPING: YES
     # The public half of the EdDSA key that signs updates. Releases refuse to build without it.
-    SPARKLE_PUBLIC_KEY: ""
+    # Generated with Sparkle's generate_keys; the private half is the SPARKLE_PRIVATE_KEY secret.
+    SPARKLE_PUBLIC_KEY: "ICtGC7DUGR+hwlUhJSTX0xQKkQPdRQAv6sMnnYMTBcw="
   configs:
     # Screenshot mode (AIRY_SNAPSHOTS) is compiled only where DEBUG is set, never into releases.
     # Debug builds are signed ad hoc, which the hardened runtime's library validation would refuse
