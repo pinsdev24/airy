@@ -206,7 +206,7 @@ button { font: inherit; color: inherit; }
 .b4 { width: 86px; height: 86px; right: 7%; top: 30%; --d: 16s; --dy: -34px; --dx: -10px; }
 .b5 { width: 16px; height: 16px; right: 18%; top: 14%; --d: 8s; --delay: -3s; }
 .b6 { width: 30px; height: 30px; right: 22%; top: 60%; --d: 11s; --delay: -5s; }
-.b7 { width: 10px; height: 10px; left: 32%; top: 44%; --d: 6s; --delay: -2s; }
+.b7 { width: 10px; height: 10px; left: 12%; top: 47%; --d: 6s; --delay: -2s; }
 .b8 { width: 40px; height: 40px; left: 4%; top: 78%; --d: 12s; --delay: -6s; }
 .b9 { width: 14px; height: 14px; right: 34%; top: 9%; --d: 9s; --delay: -1s; }
 .b10 { width: 24px; height: 24px; right: 5%; top: 70%; --d: 10s; --delay: -4s; }
@@ -249,8 +249,9 @@ button { font: inherit; color: inherit; }
 }
 .lede { max-width: 640px; margin-top: 24px; font-size: clamp(17px, 1.7vw, 20px); line-height: 1.55; color: #fff; text-shadow: 0 1px 12px rgba(8, 30, 100, 0.2); }
 .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 36px; }
-.hero-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; margin-top: 22px; font-size: 14px; color: rgba(255, 255, 255, 0.9); font-variant-numeric: tabular-nums; }
-.hero-meta > span + span::before { content: "·"; margin: 0 10px; opacity: 0.6; }
+.hero-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 0; margin-top: 22px; font-size: 14px; color: rgba(255, 255, 255, 0.9); font-variant-numeric: tabular-nums; }
+.meta-group { white-space: nowrap; }
+.meta-group > span + span::before, .meta-group + .meta-group::before { content: "·"; margin: 0 10px; opacity: 0.6; }
 .hero-shot { max-width: 1072px; margin: 60px auto 0; padding: 0 24px; }
 
 /* Screenshots in a Mac window. The pictures keep the window's own transparent corners,
@@ -587,16 +588,15 @@ button { font: inherit; color: inherit; }
   .nav-github span { display: none; }
   .hero { padding-top: calc(var(--nav-h) + 36px); }
   .hero-icon { width: 84px; height: 84px; margin-bottom: 20px; }
-  .hero .b1, .hero .b4, .hero .b6 { width: 26px; height: 26px; }
-  .hero .b4 { top: 18%; right: 4%; }
-  .hero .b1 { top: 40%; left: 3%; }
-  .hero .b8 { display: none; }
   .announce { font-size: 13px; margin-bottom: 24px; }
   .announce-sep, .announce-link { display: none; }
   .cta { flex-direction: column; align-items: stretch; width: 100%; max-width: 400px; }
   .btn-lg { height: 54px; }
   .btn-code { font-size: 13px; padding: 0 12px 0 16px; gap: 8px; }
-  .hero-meta { font-size: 13px; max-width: 340px; }
+  .hero-meta { flex-direction: column; align-items: center; font-size: 13px; }
+  .meta-group + .meta-group::before { content: none; }
+  .btn-code .prompt { display: none; }
+  .hero .b1, .hero .b2, .hero .b4, .hero .b6, .hero .b7, .hero .b8, .hero .b10, .hero .b12 { display: none; }
   .hero-shot { margin-top: 44px; }
   .promise-list, .flow, .bento { grid-template-columns: 1fr; }
   .card-menubar { grid-row: auto; }
