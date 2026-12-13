@@ -44,7 +44,9 @@ jobs:
         env:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          # A pre-release tag such as v0.1.0-rc.1 builds version 0.1.0.
           MARKETING="${VERSION#v}"
+          MARKETING="${MARKETING%%-*}"
           xcodebuild -project Airy.xcodeproj -scheme Airy -configuration Release \
             -archivePath build/Airy.xcarchive archive \
             MARKETING_VERSION="$MARKETING" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
@@ -78,26 +80,53 @@ jobs:
           ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
         run: |
           KEY="$RUNNER_TEMP/notary.p8"
-          echo "$KEY_P8" | base64 --decode > "$KEY"
-          NOTARY=(--key "$KEY" --key-id "$KEY_ID" --issuer "$ISSUER_ID" --wait)
+          # Accept the .p8 pasted as is, or base64-encoded as RELEASING.md describes.
+          if grep -q "BEGIN PRIVATE KEY" <<< "$KEY_P8"; then
+            printf '%s\n' "$KEY_P8" > "$KEY"
+          else
+            printf '%s' "$KEY_P8" | base64 --decode > "$KEY"
+          fi
+          AUTH=(--key "$KEY" --key-id "$KEY_ID" --issuer "$ISSUER_ID")
+
+          # notarytool can finish without error when Apple rejects the upload, so check the status
+          # and print Apple's log when it is not Accepted.
+          notarize() {
+            local result id status
+            result=$(xcrun notarytool submit "$1" "${AUTH[@]}" --wait --output-format json) || true
+            echo "$result"
+            id=$(printf '%s' "$result" | plutil -extract id raw -o - - 2>/dev/null || true)
+            status=$(printf '%s' "$result" | plutil -extract status raw -o - - 2>/dev/null || true)
+            if [ "$status" != "Accepted" ]; then
+              [ -n "$id" ] && xcrun notarytool log "$id" "${AUTH[@]}"
+              echo "Notarization of $1 ended with status: ${status:-unknown}"
+              exit 1
+            fi
+          }
 
           ditto -c -k --keepParent build/export/Airy.app build/Airy.zip
-          xcrun notarytool submit build/Airy.zip "${NOTARY[@]}"
+          notarize build/Airy.zip
           xcrun stapler staple build/export/Airy.app
+          xcrun stapler validate build/export/Airy.app
+          spctl --assess --type execute --verbose=2 build/export/Airy.app
 
           DMG="build/Airy-${VERSION#v}.dmg"
           mkdir -p build/dmg && cp -R build/export/Airy.app build/dmg/ && ln -s /Applications build/dmg/Applications
           hdiutil create -volname Airy -srcfolder build/dmg -ov -format UDZO "$DMG"
           codesign --sign "Developer ID Application" --timestamp "$DMG"
-          xcrun notarytool submit "$DMG" "${NOTARY[@]}"
+          notarize "$DMG"
           xcrun stapler staple "$DMG"
+          xcrun stapler validate "$DMG"
           spctl --assess --type open --context context:primary-signature --verbose "$DMG"
           echo "DMG=$DMG" >> "$GITHUB_ENV"
 
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$VERSION" "$DMG" --title "Airy ${VERSION#v}" --generate-notes --draft
+        run: |
+          # Always a draft, so a person checks it before anyone can download it.
+          FLAGS=(--draft --generate-notes)
+          case "$VERSION" in *-*) FLAGS+=(--prerelease) ;; esac
+          gh release create "$VERSION" "$DMG" --title "Airy ${VERSION#v}" "${FLAGS[@]}"
 
       - name: Remove signing material
         if: always()
