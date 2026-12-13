@@ -112,6 +112,8 @@ final class SnapshotDriver {
         window.center()
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+        // Wherever the pointer rests, it must not leave a hover highlight in the pictures.
+        window.ignoresMouseEvents = true
         log("window \(window.frame)")
 
         for (index, shot) in shots.enumerated() {
@@ -157,6 +159,7 @@ final class SnapshotDriver {
         let panel = NSWindow(contentRect: NSRect(x: 240, y: 240, width: size.width, height: size.height),
                              styleMask: [.borderless], backing: .buffered, defer: false)
         panel.contentView = hosting
+        panel.ignoresMouseEvents = true
         panel.orderFrontRegardless()
         try? await Task.sleep(for: .milliseconds(1000))
         capture(panel, name: "21-menubar", compare: false)
