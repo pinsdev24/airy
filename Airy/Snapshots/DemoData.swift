@@ -1,13 +1,14 @@
 #if DEBUG
 // Screenshot mode exists in debug builds only (see AiryApp).
+import AppKit
 import CleanerKit
 import Foundation
 
 /// Sample results for design screenshots.
 ///
 /// Builds a throwaway home folder in the temporary folder with tiny real files, so every item is a real,
-/// verified file, then labels them with realistic sizes. Apps come from /Applications when there are any,
-/// for their real icons. Nothing outside the throwaway folder is ever written.
+/// verified file, then labels them with realistic sizes. The apps are made-up samples with drawn icons, never
+/// the apps installed on the Mac taking the pictures. Nothing outside the throwaway folder is ever written.
 struct DemoData {
     let home: String
     let storage: AppModel.Storage
@@ -18,6 +19,7 @@ struct DemoData {
     private static let gb: Double = 1_000_000_000
     private static let mb: Double = 1_000_000
 
+    @MainActor
     static func make() -> DemoData? {
         let base = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("AiryDemo-\(UUID().uuidString)/Demo User")
@@ -113,6 +115,43 @@ struct DemoData {
                         spaceMap: maker.spaceMap())
     }
 
+    /// A plain app icon for the sample apps: a rounded square in two colours with a white symbol.
+    @MainActor
+    private static func icon(symbol: String, top: NSColor, bottom: NSColor) -> NSImage? {
+        let side = 512
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8,
+                                         samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                         bytesPerRow: 0, bitsPerPixel: 0),
+              let context = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        // The macOS icon grid, at half size: an 824 pt square with 185 pt corners on a 1024 pt canvas.
+        let tile = NSRect(x: 50, y: 56, width: 412, height: 412)
+        let shape = NSBezierPath(roundedRect: tile, xRadius: 92, yRadius: 92)
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.28)
+        shadow.shadowBlurRadius = 16
+        shadow.shadowOffset = NSSize(width: 0, height: -8)
+        NSGraphicsContext.saveGraphicsState()
+        shadow.set()
+        bottom.setFill()
+        shape.fill()
+        NSGraphicsContext.restoreGraphicsState()
+        NSGradient(starting: top, ending: bottom)?.draw(in: shape, angle: -90)
+        let configuration = NSImage.SymbolConfiguration(pointSize: 190, weight: .semibold)
+            .applying(NSImage.SymbolConfiguration(paletteColors: [.white]))
+        if let glyph = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(configuration) {
+            let size = glyph.size
+            glyph.draw(in: NSRect(x: tile.midX - size.width / 2, y: tile.midY - size.height / 2,
+                                  width: size.width, height: size.height))
+        }
+        context.flushGraphics()
+        NSGraphicsContext.restoreGraphicsState()
+        let image = NSImage(size: NSSize(width: side / 2, height: side / 2))
+        image.addRepresentation(rep)
+        return image
+    }
+
     /// Creates the throwaway files and turns them into verified cleanup items.
     private struct Maker {
         let home: String
@@ -132,34 +171,39 @@ struct DemoData {
             }
         }
 
-        /// Up to eight real apps from /Applications, or made-up ones in the throwaway folder.
+        /// Sample apps, made in the throwaway folder with drawn icons. Never the apps on the Mac taking the
+        /// pictures: screenshots end up on the website, and what someone has installed is their business.
+        @MainActor
         func apps() -> [App] {
-            let sizes: [String: Double] = ["Xcode": 11.8, "Google Chrome": 1.4, "Microsoft Edge": 1.2, "Firefox": 0.42,
-                                           "Visual Studio Code": 0.61, "Android Studio": 2.9, "Safari": 0.21]
-            var found: [App] = []
-            var seenNames = Set<String>()
-            let entries = (try? FileManager.default.contentsOfDirectory(atPath: "/Applications")) ?? []
-            for entry in entries.sorted() where entry.hasSuffix(".app") && found.count < 8 {
-                let path = "/Applications/" + entry
-                guard let real = PathSafety.realPath(path), real == path else { continue }
-                var name = (entry as NSString).deletingPathExtension
-                if name.hasPrefix("Xcode") { name = "Xcode" }
-                guard seenNames.insert(name).inserted else { continue }
-                let info = Bundle(path: path)
-                let version = info?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-                let gigabytes = sizes[name] ?? Double(name.count % 7 + 2) / 10
-                found.append(App(path: path, name: name, identifier: info?.bundleIdentifier, version: version,
-                                 bytes: gigabytes * DemoData.gb))
+            func rgb(_ red: Double, _ green: Double, _ blue: Double) -> NSColor {
+                NSColor(srgbRed: red, green: green, blue: blue, alpha: 1)
             }
-            if found.count >= 3 { return found }
-            let madeUp: [(String, String, Double)] = [("Figma", "com.figma.Desktop", 0.52), ("Spotify", "com.spotify.client", 0.34),
-                                                      ("Slack", "com.tinyspeck.slackmacgap", 0.47), ("Notion", "notion.id", 0.39)]
-            for (name, identifier, gigabytes) in madeUp {
-                let path = home + "/Applications/\(name).app"
+            let samples: [(name: String, identifier: String, version: String, gigabytes: Double, symbol: String,
+                           top: NSColor, bottom: NSColor)] = [
+                ("Codepine", "com.codepine.Codepine", "4.2", 3.1, "chevron.left.forwardslash.chevron.right",
+                 rgb(0.27, 0.82, 0.68), rgb(0.04, 0.50, 0.46)),
+                ("Pixelfern", "com.pixelfern.Pixelfern", "2.8.1", 1.6, "camera.aperture",
+                 rgb(1.00, 0.56, 0.62), rgb(0.85, 0.22, 0.42)),
+                ("Harbor Mail", "com.harbormail.HarborMail", "6.0", 0.62, "paperplane.fill",
+                 rgb(0.42, 0.74, 1.00), rgb(0.11, 0.40, 0.90)),
+                ("Wavelet", "com.wavelet.Wavelet", "3.4", 0.48, "waveform",
+                 rgb(0.74, 0.56, 1.00), rgb(0.44, 0.24, 0.88)),
+                ("Orbit Chat", "com.orbitchat.OrbitChat", "5.12", 0.39, "bubble.left.and.bubble.right.fill",
+                 rgb(0.56, 0.62, 1.00), rgb(0.29, 0.32, 0.90)),
+                ("Fieldmap", "com.fieldmap.Fieldmap", "2.0", 0.28, "map.fill",
+                 rgb(0.52, 0.86, 0.46), rgb(0.16, 0.60, 0.30)),
+                ("Quillnote", "com.quillnote.Quillnote", "1.9", 0.21, "pencil.line",
+                 rgb(1.00, 0.81, 0.36), rgb(0.94, 0.53, 0.12)),
+            ]
+            return samples.map { sample in
+                let path = home + "/Applications/\(sample.name).app"
                 try? FileManager.default.createDirectory(atPath: path + "/Contents/MacOS", withIntermediateDirectories: true)
-                found.append(App(path: path, name: name, identifier: identifier, version: "1.0", bytes: gigabytes * DemoData.gb))
+                if let icon = DemoData.icon(symbol: sample.symbol, top: sample.top, bottom: sample.bottom) {
+                    NSWorkspace.shared.setIcon(icon, forFile: path, options: [])
+                }
+                return App(path: path, name: sample.name, identifier: sample.identifier, version: sample.version,
+                           bytes: sample.gigabytes * DemoData.gb)
             }
-            return found
         }
 
         /// Makes a small file or folder at `relative` and returns it as an item of the given size.
