@@ -51,5 +51,7 @@ struct FolderTrash: Trasher {
 
 struct FixedRunningApps: RunningApps {
     let paths: [String]?
+    var open: [String]? = []
     func executablePaths() async -> [String]? { paths }
+    func openPaths() async -> [String]? { open }
 }

@@ -10,9 +10,11 @@ This carries over the rules from the earlier Electron app, tidy-grove, whose eng
 2. **Verified files.** A scan result is a `VerifiedFile`: its path, its boundary, and its `FileIdentity` (device, inode, type, size, modification and change times).
 3. **IDs only.** The UI never sends paths back. `Selection.resolve` maps IDs to targets and refuses repeats, unknown IDs, items nested inside other chosen items, and a duplicate group's kept file.
 4. **Check right before moving.** `Cleaner` checks each item again immediately before it moves: canonical path unchanged, every step reached without a symbolic link and on the same volume, and the same identity as at scan time.
-5. **Running apps.** Items owned by an app are left alone while that app runs. If the running apps cannot be listed, those items are left alone too.
+5. **Running apps and open files.** `SystemProcesses` reads every process the user can see from the kernel (libproc), not only the apps in the Dock, so helpers and command line tools count. Items owned by an app are left alone while any program inside that app's bundle runs. Any item that a running program has open, or that holds something open (including a working folder), is left alone as `inUse`. If either list cannot be read, nothing moves.
 6. **Bundles last.** An app bundle moves only after its own files did, so a partial uninstall never strands leftovers without their app.
-7. **Trash and History.** Items go to the Trash through `FileManager.trashItem`. `CleanupHistory` records where each one went and can put it back with an exclusive rename that never overwrites.
+7. **Trash and History.** Items go to the Trash through `FileManager.trashItem`. `CleanupHistory` records where each one went and which item it was (device and inode). Put Back only takes that same item from a Trash folder, only into a folder reached without symbolic links, and with an exclusive rename that never overwrites. A history file that cannot be read is kept aside, never overwritten.
+8. **System apps.** Apps protected by System Integrity Protection are not offered for uninstall.
+9. **Release builds.** Hardened runtime with no entitlements, so other code cannot attach to Airy or load into it and borrow its Full Disk Access. The release workflow checks this before notarizing. Screenshot mode exists in debug builds only.
 
 ## Scanners
 

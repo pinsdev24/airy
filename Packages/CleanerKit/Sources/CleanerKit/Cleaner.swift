@@ -8,6 +8,8 @@ public enum CleanupStatus: String, Codable, Sendable {
     case changed
     /// Its app is running, so it was left alone.
     case running
+    /// A running program has it open, or has something inside it open, so it was left alone.
+    case inUse
     /// The move failed, or Airy could not tell whether its app was running.
     case failed
 }
@@ -37,6 +39,8 @@ public actor Cleaner {
     public func clean(_ chosen: [CleanupTarget], apps: [String: VerifiedFile] = [:]) async -> [CleanupOutcome] {
         let needsRunningCheck = chosen.contains { $0.ownerApp != nil }
         let running: [String]? = needsRunningCheck ? await runningApps.executablePaths() : []
+        // Read once, before anything moves. Nil means Airy cannot tell what is in use, so nothing moves.
+        let busy = await runningApps.openPaths().map(BusyPaths.init)
 
         // An app whose bundle changed since the scan blocks all of its files.
         var blocked: [String: CleanupStatus] = [:]
@@ -62,26 +66,30 @@ public actor Cleaner {
             } else if let reason = held[target.path] {
                 status = reason
             } else {
-                (status, trashedPath) = commit(target, running: running)
+                (status, trashedPath) = commit(target, running: running, busy: busy)
             }
             if let owner = target.ownerApp, target.path != owner, status != .moved {
-                held[owner] = status == .running ? .running : .failed
+                held[owner] = status == .running || status == .inUse ? status : .failed
             }
             results[target.id] = CleanupOutcome(id: target.id, status: status, trashedPath: trashedPath)
             if status == .moved {
+                // Moving to the Trash is a rename on the same volume, so the item keeps its device and inode.
                 moved.append(.init(name: target.name, kind: target.kind, bytes: target.bytes,
-                                   originalPath: target.path, trashedPath: trashedPath))
+                                   originalPath: target.path, trashedPath: trashedPath,
+                                   trashedDevice: target.file.identity.device, trashedInode: target.file.identity.inode))
             }
         }
         if let history, !moved.isEmpty { await history.record(moved) }
         return chosen.compactMap { results[$0.id] }
     }
 
-    private func commit(_ target: CleanupTarget, running: [String]?) -> (CleanupStatus, String?) {
+    private func commit(_ target: CleanupTarget, running: [String]?, busy: BusyPaths?) -> (CleanupStatus, String?) {
         if let owner = target.ownerApp {
             guard let running else { return (.failed, nil) }
             if running.contains(where: { PathSafety.isInside(owner, $0) }) { return (.running, nil) }
         }
+        guard let busy else { return (.failed, nil) }
+        if busy.contains(target.path) { return (.inUse, nil) }
         if let keeper = target.keeper, !keeper.isUnchanged { return (.changed, nil) }
         guard target.file.isUnchanged else { return (.changed, nil) }
         do {

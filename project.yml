@@ -13,6 +13,12 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_HARDENED_RUNTIME: YES
     DEAD_CODE_STRIPPING: YES
+  configs:
+    # Screenshot mode (AIRY_SNAPSHOTS) is compiled only where DEBUG is set, never into releases.
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+    Release:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: ""
 packages:
   CleanerKit:
     path: Packages/CleanerKit

@@ -52,7 +52,8 @@ final class AppModel {
         historyStore = (try? CleanupHistory.defaultFile()).map(CleanupHistory.init(file:))
     }
 
-    /// A model filled with sample results, for screenshots.
+    #if DEBUG
+    /// A model filled with sample results, for screenshots. Not part of release builds.
     init(demo: DemoData) {
         isDemo = true
         scanner = DiskScanner(home: demo.home)
@@ -61,6 +62,7 @@ final class AppModel {
         history = demo.history
         fullDiskAccess = .granted
     }
+    #endif
 
     /// Items the Smart Scan treats as safe to clean in one go: caches, old logs,
     /// build data and leftovers of removed apps. Large files, duplicates and apps always need review.
@@ -98,7 +100,7 @@ final class AppModel {
     // MARK: - Scanning
 
     func scan(_ job: Job) {
-        guard !isDemo else { return }
+        guard !isDemo, !cleaning else { return }
         guard runningJob == nil, let scanner else {
             if scanner == nil { scanError = "Your home folder could not be opened." }
             return
@@ -223,7 +225,7 @@ final class AppModel {
         }
         cleaning = true
         defer { cleaning = false }
-        let cleaner = Cleaner(runningApps: WorkspaceRunningApps(), history: historyStore)
+        let cleaner = Cleaner(runningApps: SystemProcesses(), history: historyStore)
         let outcomes = await cleaner.clean(chosen, apps: report.appBundles)
 
         let byID = Dictionary(uniqueKeysWithValues: chosen.map { ($0.id, $0) })
@@ -244,6 +246,9 @@ final class AppModel {
         }
         if let running = counts[.running] {
             parts.append("Left \(running) alone because \(running == 1 ? "its app is" : "their apps are") open.")
+        }
+        if let inUse = counts[.inUse] {
+            parts.append("Left \(inUse) alone because \(inUse == 1 ? "it is" : "they are") in use by a running program.")
         }
         if let changed = counts[.changed] {
             parts.append("Left \(changed) alone because \(changed == 1 ? "it" : "they") changed since the scan.")
