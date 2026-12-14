@@ -9,8 +9,8 @@
   <meta name="description" content="Airy is a free, open-source Mac cleaner built in Swift. It finds caches, old logs, large files, duplicates and app leftovers, and only ever moves them to the Trash, so you can put anything back.">
   <link rel="canonical" href="https://pinsdev24.github.io/airy/">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#2468dc" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1736" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0d2f8f" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#040a1f" media="(prefers-color-scheme: dark)">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Airy">
@@ -39,9 +39,9 @@
     "description": "A free, open-source Mac cleaner that only ever moves files to the Trash.",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "macOS 15 or later",
-    "softwareVersion": "0.1.0",
-    "downloadUrl": "https://github.com/pinsdev24/airy/releases/download/v0.1.0/Airy-0.1.0.dmg",
-    "fileSize": "3.5 MB",
+    "softwareVersion": "0.1.1",
+    "downloadUrl": "https://github.com/pinsdev24/airy/releases/download/v0.1.1/Airy-0.1.1.dmg",
+    "fileSize": "4.1 MB",
     "license": "https://opensource.org/license/mit",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -81,6 +81,7 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-bug" viewBox="0 0 24 24"><rect x="7" y="7.5" width="10" height="12.5" rx="5"/><path d="M9.5 7.6a2.5 2.5 0 0 1 5 0M12 11v9M3.5 13H7M17 13h3.5M4.5 8.5L7.4 10M19.5 8.5L16.6 10M4.5 18.5l2.9-1.6M19.5 18.5l-2.9-1.6"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5.5A1.5 1.5 0 0 1 4 16.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+  <symbol id="i-bubbles" viewBox="0 0 24 24"><circle cx="9" cy="14" r="5.6"/><circle cx="17.2" cy="7.4" r="3.2"/><path fill="currentColor" stroke="none" d="M18.6 14.2c.2 1.3.8 1.9 2.1 2.1-1.3.2-1.9.8-2.1 2.1-.2-1.3-.8-1.9-2.1-2.1 1.3-.2 1.9-.8 2.1-2.1z"/></symbol>
 </svg>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -107,27 +108,33 @@
 
 <main id="main">
 
-  <!-- Hero -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
+  <!-- Hero: a sky, a cloud sea, and the app floating in it -->
+  <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
     <div class="hero-sky" aria-hidden="true">
+      <span class="stars"></span>
+      <span class="sun"></span>
+      <picture class="clouds clouds-back">
+        <source srcset="assets/img/scenery/clouds-back-dark.webp" media="(prefers-color-scheme: dark)">
+        <img src="assets/img/scenery/clouds-back.webp" alt="" width="1600" height="620">
+      </picture>
       <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
       <span class="bubble b4"></span><span class="bubble b5"></span><span class="bubble b6"></span>
       <span class="bubble b7"></span><span class="bubble b8"></span><span class="bubble b9"></span>
-      <span class="bubble b10"></span><span class="bubble b11"></span><span class="bubble b12"></span>
+      <span class="bubble b10"></span>
     </div>
-    <div class="hero-inner">
-      <a class="announce" data-release-href="notes" href="https://github.com/pinsdev24/airy/releases/tag/v0.1.0">
+
+    <div class="hero-copy">
+      <a class="announce" data-release-href="notes" href="https://github.com/pinsdev24/airy/releases/tag/v0.1.1">
         <span class="announce-dot" aria-hidden="true"></span>
-        <span>Airy <span data-release="version">0.1.0</span> is available</span>
+        <span>Airy <span data-release="version">0.1.1</span> is available</span>
         <span class="announce-sep" aria-hidden="true"></span>
         <span class="announce-link">Release notes <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span>
       </a>
-      <img class="hero-icon" src="assets/img/airy-icon.svg" alt="" width="104" height="104">
       <h1 id="hero-title">Give your Mac<br> some air.</h1>
-      <p class="lede">Airy is a free, open-source Mac cleaner. It finds caches, old logs, forgotten downloads, duplicates and app leftovers, then moves only what you choose to the Trash, so you can always put it back.</p>
+      <p class="lede">Airy is a free, open-source Mac cleaner. It finds caches, old logs, forgotten files, duplicates and app leftovers, then moves only what you choose to the Trash, so you can always put it back.</p>
       <div class="cta">
-        <a class="btn btn-white btn-lg" data-release-href="dmg" href="https://github.com/pinsdev24/airy/releases/download/v0.1.0/Airy-0.1.0.dmg">
-          <svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download for Mac
+        <a class="btn btn-white btn-lg" data-release-href="dmg" href="https://github.com/pinsdev24/airy/releases/download/v0.1.1/Airy-0.1.1.dmg">
+          <svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Download for Mac</span>
         </a>
         <button class="btn btn-glass btn-lg btn-code" type="button" data-copy="brew install --cask pinsdev24/tap/airy" aria-label="Copy the Homebrew command: brew install --cask pinsdev24/tap/airy">
           <span class="prompt" aria-hidden="true">$</span><code>brew install --cask pinsdev24/tap/airy</code>
@@ -135,185 +142,210 @@
         </button>
       </div>
       <p class="hero-meta">
-        <span class="meta-group"><span>Free and open source</span><span>Version <span data-release="version">0.1.0</span></span><span data-release="size">3.5 MB</span></span>
+        <span class="meta-group"><span>Free and open source</span><span>Version <span data-release="version">0.1.1</span></span><span data-release="size">4.1 MB</span></span>
         <span class="meta-group"><span>macOS 15 Sequoia or later</span><span>Apple silicon and Intel</span></span>
       </p>
     </div>
-    <div class="hero-shot">
-      <figure class="window window-hero">
+
+    <div class="hero-stage" data-hero-stage>
+      <figure class="window hero-window">
         <picture>
-          <source srcset="assets/img/shots/home-results-dark.webp 1180w, assets/img/shots/home-results-dark@2x.webp 2360w" sizes="(max-width: 1072px) calc(100vw - 48px), 1024px" media="(prefers-color-scheme: dark)">
-          <img src="assets/img/shots/home-results.webp" srcset="assets/img/shots/home-results.webp 1180w, assets/img/shots/home-results@2x.webp 2360w" sizes="(max-width: 1072px) calc(100vw - 48px), 1024px" width="1180" height="754" fetchpriority="high" alt="Airy's Smart Scan results: the total it found, split into System Junk, Large and Old Files, Duplicates and Uninstaller, with a Clean button for the junk.">
+          <source srcset="assets/img/shots/home-results-dark.webp 1180w, assets/img/shots/home-results-dark@2x.webp 2360w" sizes="(max-width: 1168px) calc(100vw - 48px), 1120px" media="(prefers-color-scheme: dark)">
+          <img src="assets/img/shots/home-results.webp" srcset="assets/img/shots/home-results.webp 1180w, assets/img/shots/home-results@2x.webp 2360w" sizes="(max-width: 1168px) calc(100vw - 48px), 1120px" width="1180" height="754" fetchpriority="high" alt="Airy's Smart Scan results: the total it found, split into System Junk, Large and Old Files, Duplicates and Uninstaller, with a Clean button for the junk.">
         </picture>
       </figure>
+      <figure class="hero-menubar">
+        <img src="assets/img/shots/menubar.webp" width="290" height="264" alt="Airy's menu bar window: free space on Macintosh HD, the last scan's total, and a Run Smart Scan button.">
+      </figure>
     </div>
+
+    <picture class="clouds clouds-front" aria-hidden="true">
+      <source srcset="assets/img/scenery/clouds-front-dark.webp" media="(prefers-color-scheme: dark)">
+      <img src="assets/img/scenery/clouds-front.webp" alt="" width="1600" height="300">
+    </picture>
   </section>
 
-  <!-- Promise strip -->
-  <section class="promises" aria-label="Airy at a glance">
-    <ul class="promise-list">
-      <li>
-        <span class="promise-icon tint-safe" aria-hidden="true"><svg class="i"><use href="#i-trash"/></svg></span>
-        <span><strong>Trash only</strong> Nothing is erased. Put Back restores it.</span>
-      </li>
-      <li>
-        <span class="promise-icon tint-blue" aria-hidden="true"><svg class="i"><use href="#i-seal"/></svg></span>
-        <span><strong>Notarized by Apple</strong> Signed with a Developer ID certificate.</span>
-      </li>
-      <li>
-        <span class="promise-icon tint-violet" aria-hidden="true"><svg class="i"><use href="#i-code"/></svg></span>
-        <span><strong>Open source</strong> MIT licensed. Every line is on GitHub.</span>
-      </li>
-      <li>
-        <span class="promise-icon tint-slate" aria-hidden="true"><svg class="i"><use href="#i-eye-off"/></svg></span>
-        <span><strong>Private</strong> No account, no analytics, no ads.</span>
-      </li>
+  <!-- Promises -->
+  <section class="proof" aria-label="Airy at a glance">
+    <ul class="proof-list">
+      <li><span class="proof-icon tint-safe" aria-hidden="true"><svg class="i"><use href="#i-trash"/></svg></span><span><strong>Trash only</strong> Nothing is erased</span></li>
+      <li><span class="proof-icon tint-blue" aria-hidden="true"><svg class="i"><use href="#i-seal"/></svg></span><span><strong>Notarized by Apple</strong> Signed with a Developer ID</span></li>
+      <li><span class="proof-icon tint-violet" aria-hidden="true"><svg class="i"><use href="#i-code"/></svg></span><span><strong>Open source</strong> MIT licensed, on GitHub</span></li>
+      <li><span class="proof-icon tint-slate" aria-hidden="true"><svg class="i"><use href="#i-eye-off"/></svg></span><span><strong>Private</strong> No account, no analytics</span></li>
+      <li><span class="proof-icon tint-map" aria-hidden="true"><svg class="i"><use href="#i-chip"/></svg></span><span><strong>Universal</strong> Apple silicon and Intel</span></li>
     </ul>
   </section>
 
-  <!-- Feature tour -->
-  <section class="section tour" id="features" aria-labelledby="features-title">
+  <!-- Smart Scan, told in three steps -->
+  <section class="section story" id="features" aria-labelledby="story-title">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow">Seven tools, one calm app</p>
-        <h2 id="features-title">See what fills your Mac.<br> Decide what goes.</h2>
-        <p class="section-lede">Start with Smart Scan, or open a tool and look closer. Every list shows what an item is, where it lives and how much space it frees, before anything moves.</p>
+        <p class="eyebrow"><span class="eyebrow-tile tint-smart" aria-hidden="true"><svg class="i"><use href="#i-sparkles"/></svg></span>Smart Scan</p>
+        <h2 id="story-title">One scan.<br> Every corner checked.</h2>
+        <p class="section-lede">Smart Scan measures four kinds of clutter in one pass. Then you decide what goes, and nothing leaves without you.</p>
       </div>
 
-      <div class="tabs reveal" data-tabs>
-        <div class="tablist" role="tablist" aria-label="Airy's tools">
-          <button class="tab" role="tab" id="tab-smart" aria-controls="panel-smart" aria-selected="true" data-tint="smart"><span class="tile tile-sm tint-smart" aria-hidden="true"><svg class="i"><use href="#i-sparkles"/></svg></span>Smart Scan</button>
-          <button class="tab" role="tab" id="tab-junk" aria-controls="panel-junk" aria-selected="false" tabindex="-1" data-tint="junk"><span class="tile tile-sm tint-junk" aria-hidden="true"><svg class="i"><use href="#i-trash"/></svg></span>System Junk</button>
-          <button class="tab" role="tab" id="tab-large" aria-controls="panel-large" aria-selected="false" tabindex="-1" data-tint="large"><span class="tile tile-sm tint-large" aria-hidden="true"><svg class="i"><use href="#i-doc-clock"/></svg></span>Large &amp; Old Files</button>
-          <button class="tab" role="tab" id="tab-dupes" aria-controls="panel-dupes" aria-selected="false" tabindex="-1" data-tint="dupes"><span class="tile tile-sm tint-dupes" aria-hidden="true"><svg class="i"><use href="#i-copies"/></svg></span>Duplicates</button>
-          <button class="tab" role="tab" id="tab-uninstaller" aria-controls="panel-uninstaller" aria-selected="false" tabindex="-1" data-tint="uninstaller"><span class="tile tile-sm tint-uninstaller" aria-hidden="true"><svg class="i"><use href="#i-app-remove"/></svg></span>Uninstaller</button>
-          <button class="tab" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="false" tabindex="-1" data-tint="map"><span class="tile tile-sm tint-map" aria-hidden="true"><svg class="i"><use href="#i-pie"/></svg></span>Space Map</button>
-          <button class="tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1" data-tint="history"><span class="tile tile-sm tint-history" aria-hidden="true"><svg class="i"><use href="#i-history"/></svg></span>History</button>
-        </div>
-
-        <div class="panels">
-          <article class="panel" role="tabpanel" id="panel-smart" aria-labelledby="tab-smart" tabindex="0">
-            <div class="panel-text">
-              <span class="tile tint-smart" aria-hidden="true"><svg class="i"><use href="#i-sparkles"/></svg></span>
-              <h3>One scan, a clear answer.</h3>
-              <p>Smart Scan looks for junk, large and old files, duplicates and app leftovers in one pass, and shows what each group would free. Clean the junk in one click, or open a group to choose item by item.</p>
-              <ul class="checks">
-                <li>Four kinds of clutter, measured together</li>
-                <li>Clean only takes caches, old logs, build data and app leftovers</li>
-                <li>Large files and duplicates always wait for your review</li>
-              </ul>
-            </div>
-            <figure class="window">
-              <img src="assets/img/shots/home-cleaned.webp" srcset="assets/img/shots/home-cleaned.webp 1180w, assets/img/shots/home-cleaned@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" width="1180" height="754" loading="lazy" alt="Airy after a cleanup: a banner says the junk was moved to the Trash and can be put back from History. Large files, duplicates and apps are still listed for review.">
-            </figure>
-          </article>
-
-          <article class="panel" role="tabpanel" id="panel-junk" aria-labelledby="tab-junk" tabindex="0" hidden>
-            <div class="panel-text">
-              <span class="tile tint-junk" aria-hidden="true"><svg class="i"><use href="#i-trash"/></svg></span>
-              <h3>Caches and logs that pile up.</h3>
-              <p>Airy measures each app’s cache folder, logs older than 30 days, Xcode build data and the npm cache. A cache that belongs to an open app is skipped until you quit the app.</p>
-              <ul class="checks">
-                <li>Each cache is labelled with the app it belongs to</li>
-                <li>Apps rebuild their caches when they need them</li>
-                <li>Logs are only offered once they are a month old</li>
-              </ul>
-            </div>
-            <figure class="window">
+      <div class="story-grid" data-story>
+        <ol class="story-steps">
+          <li class="story-step is-active" data-step="0">
+            <span class="story-num" aria-hidden="true">1</span>
+            <h3>Start with one click.</h3>
+            <p>Press Scan and Airy looks through caches, logs, large and old files, duplicates and the leftovers of removed apps, all at once.</p>
+            <figure class="window story-inline">
               <picture>
-                <source srcset="assets/img/shots/junk-dark.webp 1180w, assets/img/shots/junk-dark@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" media="(prefers-color-scheme: dark)">
-                <img src="assets/img/shots/junk.webp" srcset="assets/img/shots/junk.webp 1180w, assets/img/shots/junk@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" width="1180" height="754" loading="lazy" alt="System Junk in Airy: caches for Homebrew, npm and several apps, each with its path, age and size.">
+                <source srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" media="(min-width: 901px)">
+                <img src="assets/img/shots/home.webp" srcset="assets/img/shots/home.webp 1180w, assets/img/shots/home@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Airy's Smart Scan screen before a scan: a large Scan button, the headline Give your Mac some air, and the four kinds of clutter it looks for.">
               </picture>
             </figure>
-          </article>
-
-          <article class="panel" role="tabpanel" id="panel-large" aria-labelledby="tab-large" tabindex="0" hidden>
-            <div class="panel-text">
-              <span class="tile tint-large" aria-hidden="true"><svg class="i"><use href="#i-doc-clock"/></svg></span>
-              <h3>Find the big things you forgot.</h3>
-              <p>Files of 100 MB or more, and installers downloaded over a month ago, grouped by kind. Airy looks in your personal folders, never inside Library, Applications, hidden folders or app bundles.</p>
-              <ul class="checks">
-                <li>Old installers, videos, archives and more, sorted by size</li>
-                <li>Nothing is selected until you pick it</li>
-                <li>Point it at any folder with Change Folder</li>
-              </ul>
-            </div>
-            <figure class="window">
-              <img src="assets/img/shots/large.webp" srcset="assets/img/shots/large.webp 1180w, assets/img/shots/large@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" width="1180" height="754" loading="lazy" alt="Large and Old Files in Airy: big files grouped into old installers, videos and archives, none of them selected.">
-            </figure>
-          </article>
-
-          <article class="panel" role="tabpanel" id="panel-dupes" aria-labelledby="tab-dupes" tabindex="0" hidden>
-            <div class="panel-text">
-              <span class="tile tint-dupes" aria-hidden="true"><svg class="i"><use href="#i-copies"/></svg></span>
-              <h3>Keep one. Trash the copies.</h3>
-              <p>Airy compares size, then a quick fingerprint, then a full SHA-256 hash, so only identical files are matched. The oldest copy is kept, and it must still be intact before any other copy moves.</p>
-              <ul class="checks">
-                <li>Byte-for-byte matches only</li>
-                <li>The copy you keep can’t be selected by mistake</li>
-                <li>APFS clones are left out: trashing them frees nothing</li>
-              </ul>
-            </div>
-            <figure class="window">
-              <img src="assets/img/shots/duplicates.webp" srcset="assets/img/shots/duplicates.webp 1180w, assets/img/shots/duplicates@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" width="1180" height="754" loading="lazy" alt="Duplicates in Airy: groups of identical files in Downloads. In each group the first copy is marked Keep and the other copies can be selected.">
-            </figure>
-          </article>
-
-          <article class="panel" role="tabpanel" id="panel-uninstaller" aria-labelledby="tab-uninstaller" tabindex="0" hidden>
-            <div class="panel-text">
-              <span class="tile tint-uninstaller" aria-hidden="true"><svg class="i"><use href="#i-app-remove"/></svg></span>
-              <h3>Remove apps, and what they leave.</h3>
-              <p>Each app is listed with its preferences, caches, containers and support files from nine Library folders. Leftovers of apps you already deleted show up too.</p>
-              <ul class="checks">
-                <li>The files of an open app are left alone</li>
-                <li>Apps protected by macOS are never offered</li>
-                <li>The app itself moves last, after its files</li>
-              </ul>
-            </div>
-            <figure class="window">
+          </li>
+          <li class="story-step" data-step="1">
+            <span class="story-num" aria-hidden="true">2</span>
+            <h3>See what each group frees.</h3>
+            <p>Results come back in four groups, each with its biggest items and its total. Open a group to look closer and choose item by item.</p>
+            <figure class="window story-inline">
               <picture>
-                <source srcset="assets/img/shots/uninstaller-dark.webp 1180w, assets/img/shots/uninstaller-dark@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" media="(prefers-color-scheme: dark)">
-                <img src="assets/img/shots/uninstaller.webp" srcset="assets/img/shots/uninstaller.webp 1180w, assets/img/shots/uninstaller@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" width="1180" height="754" loading="lazy" alt="The Uninstaller in Airy: a list of apps with their sizes. The largest is selected, showing the app and its preferences, caches and other files.">
+                <source srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" media="(min-width: 901px)">
+                <source srcset="assets/img/shots/home-results-dark.webp 1180w, assets/img/shots/home-results-dark@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 700px" media="(prefers-color-scheme: dark)">
+                <img src="assets/img/shots/home-results.webp" srcset="assets/img/shots/home-results.webp 1180w, assets/img/shots/home-results@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Airy's Smart Scan results, split into System Junk, Large and Old Files, Duplicates and Uninstaller, each with its total and biggest items.">
               </picture>
             </figure>
-          </article>
-
-          <article class="panel" role="tabpanel" id="panel-map" aria-labelledby="tab-map" tabindex="0" hidden>
-            <div class="panel-text">
-              <span class="tile tint-map" aria-hidden="true"><svg class="i"><use href="#i-pie"/></svg></span>
-              <h3>See where your space went.</h3>
-              <p>A map of any folder, three levels deep, biggest first. Click a ring to step inside, or open a file in Finder. Space Map only measures: it never moves anything.</p>
-              <ul class="checks">
-                <li>Read-only, so exploring is always safe</li>
-                <li>Deeper folders are measured as you open them</li>
-                <li>Choose any folder to map</li>
-              </ul>
-            </div>
-            <figure class="window">
+          </li>
+          <li class="story-step" data-step="2">
+            <span class="story-num" aria-hidden="true">3</span>
+            <h3>Clean only what’s safe to clean.</h3>
+            <p>One click moves the junk to the Trash: caches, old logs, build data and app leftovers. Large files and duplicates always wait for your review.</p>
+            <figure class="window story-inline">
               <picture>
-                <source srcset="assets/img/shots/spacemap-dark.webp 1180w, assets/img/shots/spacemap-dark@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" media="(prefers-color-scheme: dark)">
-                <img src="assets/img/shots/spacemap.webp" srcset="assets/img/shots/spacemap.webp 1180w, assets/img/shots/spacemap@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" width="1180" height="754" loading="lazy" alt="Space Map in Airy: a ring chart of a home folder, with Library, Movies, Pictures and Documents as the largest parts.">
+                <source srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" media="(min-width: 901px)">
+                <img src="assets/img/shots/home-cleaned.webp" srcset="assets/img/shots/home-cleaned.webp 1180w, assets/img/shots/home-cleaned@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Airy after a cleanup: a banner says the junk was moved to the Trash and can be put back from History. Large files, duplicates and apps are still listed for review.">
               </picture>
             </figure>
-          </article>
+          </li>
+        </ol>
 
-          <article class="panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="0" hidden>
-            <div class="panel-text">
-              <span class="tile tint-history" aria-hidden="true"><svg class="i"><use href="#i-history"/></svg></span>
-              <h3>Changed your mind? Put it back.</h3>
-              <p>Every item Airy moves is recorded: what it was, where it came from and when. While it is still in the Trash, Put Back returns it to where it was.</p>
-              <ul class="checks">
-                <li>Put Back returns that exact item, not one with the same name</li>
-                <li>It never overwrites a file that is already there</li>
-                <li>Items you have since emptied are marked as such</li>
-              </ul>
-            </div>
-            <figure class="window">
-              <img src="assets/img/shots/history.webp" srcset="assets/img/shots/history.webp 1180w, assets/img/shots/history@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 690px" width="1180" height="754" loading="lazy" alt="History in Airy: items moved to the Trash over the past week, each with a Put Back button, or marked Emptied once the Trash was emptied.">
+        <div class="story-media">
+          <div class="story-sticky">
+            <div class="story-glow"></div>
+            <figure class="window story-window">
+              <picture>
+                <source srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" media="(max-width: 900px)">
+                <img class="story-frame is-active" data-frame="0" src="assets/img/shots/home.webp" srcset="assets/img/shots/home.webp 1180w, assets/img/shots/home@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Airy's Smart Scan screen before a scan: a large Scan button and the four kinds of clutter it looks for.">
+              </picture>
+              <picture>
+                <source srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" media="(max-width: 900px)">
+                <source srcset="assets/img/shots/home-results-dark.webp 1180w, assets/img/shots/home-results-dark@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 700px" media="(prefers-color-scheme: dark)">
+                <img class="story-frame" data-frame="1" src="assets/img/shots/home-results.webp" srcset="assets/img/shots/home-results.webp 1180w, assets/img/shots/home-results@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Airy's Smart Scan results, split into four groups, each with its total and biggest items.">
+              </picture>
+              <picture>
+                <source srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" media="(max-width: 900px)">
+                <img class="story-frame" data-frame="2" src="assets/img/shots/home-cleaned.webp" srcset="assets/img/shots/home-cleaned.webp 1180w, assets/img/shots/home-cleaned@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Airy after a cleanup: the junk was moved to the Trash, and the other groups wait for review.">
+              </picture>
             </figure>
-          </article>
+            <div class="story-dots" aria-hidden="true"><span class="is-active"></span><span></span><span></span></div>
+          </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- One chapter per tool -->
+  <section class="section tools" aria-labelledby="tools-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Six more tools</p>
+        <h2 id="tools-title">Then take a closer look.</h2>
+        <p class="section-lede">Every list shows what an item is, where it lives and how much space it frees, before anything moves.</p>
+      </div>
+
+      <article class="chapter chapter-junk tint-junk reveal" aria-labelledby="junk-title">
+        <div class="chapter-copy">
+          <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-trash"/></svg></span>System Junk</p>
+          <h3 id="junk-title">Caches and logs that quietly pile up.</h3>
+          <p>Airy measures each app’s cache folder, logs older than 30 days, Xcode build data and the npm cache. A cache that belongs to an open app is skipped until you quit the app.</p>
+          <ul class="checks">
+            <li>Each cache is labelled with the app it belongs to</li>
+            <li>Apps rebuild their caches when they need them</li>
+            <li>Logs are only offered once they are a month old</li>
+          </ul>
+        </div>
+        <figure class="window chapter-shot">
+          <picture>
+            <source srcset="assets/img/shots/junk-dark.webp 1180w, assets/img/shots/junk-dark@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/shots/junk.webp" srcset="assets/img/shots/junk.webp 1180w, assets/img/shots/junk@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" width="1180" height="754" loading="lazy" decoding="async" alt="System Junk in Airy: caches for Homebrew, npm and several apps, each with its path, age and size.">
+          </picture>
+        </figure>
+      </article>
+
+      <div class="chapter-pair">
+        <article class="chapter chapter-tall chapter-large tint-large reveal" aria-labelledby="large-title">
+          <div class="chapter-copy">
+            <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-doc-clock"/></svg></span>Large &amp; Old Files</p>
+            <h3 id="large-title">Find the big things you forgot.</h3>
+            <p>Files of 100 MB or more, and installers downloaded over a month ago, grouped by kind. Airy looks in your personal folders, never inside Library, Applications, hidden folders or app bundles. Nothing is selected until you pick it.</p>
+          </div>
+          <figure class="window chapter-shot">
+            <img src="assets/img/shots/large.webp" srcset="assets/img/shots/large.webp 1180w, assets/img/shots/large@2x.webp 2360w" sizes="(max-width: 900px) 150vw, 820px" width="1180" height="754" loading="lazy" decoding="async" alt="Large and Old Files in Airy: big files grouped into old installers, videos and archives, none of them selected.">
+          </figure>
+        </article>
+
+        <article class="chapter chapter-tall chapter-dupes tint-dupes reveal" aria-labelledby="dupes-title">
+          <div class="chapter-copy">
+            <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-copies"/></svg></span>Duplicates</p>
+            <h3 id="dupes-title">Keep one. Trash the copies.</h3>
+            <p>Airy compares size, then a quick fingerprint, then a full SHA-256 hash, so only identical files match. The oldest copy is kept, and it must still be intact before any other copy moves.</p>
+          </div>
+          <figure class="window chapter-shot">
+            <img src="assets/img/shots/duplicates.webp" srcset="assets/img/shots/duplicates.webp 1180w, assets/img/shots/duplicates@2x.webp 2360w" sizes="(max-width: 900px) 150vw, 820px" width="1180" height="754" loading="lazy" decoding="async" alt="Duplicates in Airy: groups of identical files in Downloads. In each group the first copy is marked Keep and the other copies can be selected.">
+          </figure>
+        </article>
+      </div>
+
+      <article class="chapter chapter-flip chapter-uninstaller tint-uninstaller reveal" aria-labelledby="uninstaller-title">
+        <div class="chapter-copy">
+          <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-app-remove"/></svg></span>Uninstaller</p>
+          <h3 id="uninstaller-title">Remove apps, and everything they leave.</h3>
+          <p>Each app is listed with its preferences, caches, containers and support files from nine Library folders. Leftovers of apps you already deleted show up too.</p>
+          <ul class="checks">
+            <li>The files of an open app are left alone</li>
+            <li>Apps protected by macOS are never offered</li>
+            <li>The app itself moves last, after its files</li>
+          </ul>
+        </div>
+        <figure class="window chapter-shot">
+          <picture>
+            <source srcset="assets/img/shots/uninstaller-dark.webp 1180w, assets/img/shots/uninstaller-dark@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/shots/uninstaller.webp" srcset="assets/img/shots/uninstaller.webp 1180w, assets/img/shots/uninstaller@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" width="1180" height="754" loading="lazy" decoding="async" alt="The Uninstaller in Airy: a list of apps with their sizes. The largest is selected, showing the app and its preferences, caches and other files.">
+          </picture>
+        </figure>
+      </article>
+
+      <article class="chapter chapter-wide chapter-map tint-map reveal" aria-labelledby="map-title">
+        <div class="chapter-copy">
+          <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-pie"/></svg></span>Space Map</p>
+          <h3 id="map-title">See where your space went.</h3>
+          <p>A map of any folder, three levels deep, biggest first. Click a ring to step inside, or open a file in Finder. Space Map only measures, so exploring is always safe.</p>
+        </div>
+        <figure class="window chapter-shot">
+          <img src="assets/img/shots/spacemap-dark.webp" srcset="assets/img/shots/spacemap-dark.webp 1180w, assets/img/shots/spacemap-dark@2x.webp 2360w" sizes="(max-width: 1100px) 110vw, 1040px" width="1180" height="754" loading="lazy" decoding="async" alt="Space Map in Airy: a ring chart of a home folder, with Library, Movies, Pictures and Documents as the largest parts.">
+        </figure>
+      </article>
+
+      <article class="chapter chapter-history tint-history reveal" aria-labelledby="history-title">
+        <div class="chapter-copy">
+          <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-history"/></svg></span>History</p>
+          <h3 id="history-title">Changed your mind? Put it back.</h3>
+          <p>Every item Airy moves is recorded: what it was, where it came from and when. While it is still in the Trash, Put Back returns it to where it was.</p>
+          <ul class="checks">
+            <li>Put Back returns that exact item, not one with the same name</li>
+            <li>It never overwrites a file that is already there</li>
+            <li>Items you have since emptied are marked as such</li>
+          </ul>
+        </div>
+        <figure class="window chapter-shot">
+          <img src="assets/img/shots/history.webp" srcset="assets/img/shots/history.webp 1180w, assets/img/shots/history@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" width="1180" height="754" loading="lazy" decoding="async" alt="History in Airy: items moved to the Trash over the past week, each with a Put Back button, or marked Emptied once the Trash was emptied.">
+        </figure>
+      </article>
+
       <p class="fineprint reveal">Screenshots show Airy with sample data.</p>
     </div>
   </section>
@@ -321,11 +353,12 @@
   <!-- Safety -->
   <section class="section safety" id="safety" aria-labelledby="safety-title">
     <div class="night-sky" aria-hidden="true">
+      <span class="stars"></span>
       <span class="bubble b1"></span><span class="bubble b4"></span><span class="bubble b7"></span><span class="bubble b10"></span>
     </div>
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow eyebrow-light"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Built for safety</p>
+        <p class="eyebrow eyebrow-light"><span class="eyebrow-tile tint-safe" aria-hidden="true"><svg class="i"><use href="#i-shield"/></svg></span>Built for safety</p>
         <h2 id="safety-title">Deep access,<br> handled with care.</h2>
         <p class="section-lede">To clean properly, a Mac cleaner has to see almost everything. Airy is built so that this power can’t turn into a mistake.</p>
       </div>
@@ -365,7 +398,7 @@
           <p class="evidence-quote">“Codepine is open. Quit it before uninstalling, because Airy leaves the files of open apps alone.”</p>
         </div>
         <figure class="window window-dark-edge">
-          <img src="assets/img/shots/uninstaller-open-app.webp" srcset="assets/img/shots/uninstaller-open-app.webp 1180w, assets/img/shots/uninstaller-open-app@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 680px" width="1180" height="754" loading="lazy" alt="Airy's Uninstaller with an open app selected and an orange notice: quit it before uninstalling, because Airy leaves the files of open apps alone.">
+          <img src="assets/img/shots/uninstaller-open-app.webp" srcset="assets/img/shots/uninstaller-open-app.webp 1180w, assets/img/shots/uninstaller-open-app@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 48px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Airy's Uninstaller with an open app selected and an orange notice: quit it before uninstalling, because Airy leaves the files of open apps alone.">
         </figure>
       </div>
 
@@ -396,27 +429,42 @@
         <p class="eyebrow">Made for the Mac</p>
         <h2 id="native-title">Small, native and private.</h2>
       </div>
-      <div class="bento reveal">
-        <article class="card card-menubar">
-          <div class="card-copy">
-            <span class="tile tint-smart" aria-hidden="true"><svg class="i"><use href="#i-menubar"/></svg></span>
-            <h3>Right in your menu bar</h3>
-            <p>See free space and your last scan at a glance, and start a Smart Scan from anywhere.</p>
+
+      <article class="menubar-scene reveal" aria-labelledby="menubar-title">
+        <div class="menubar-copy">
+          <p class="chapter-tool"><span class="tile tile-sm tint-smart" aria-hidden="true"><svg class="i"><use href="#i-menubar"/></svg></span>Menu bar</p>
+          <h3 id="menubar-title">Always one click away.</h3>
+          <p>See free space and your last scan at a glance, and start a Smart Scan from anywhere, without opening the main window.</p>
+        </div>
+        <div class="desk" aria-hidden="true">
+          <picture class="desk-clouds">
+            <source srcset="assets/img/scenery/clouds-front-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/scenery/clouds-front.webp" alt="" width="1600" height="300" loading="lazy">
+          </picture>
+          <div class="desk-bar">
+            <span class="desk-dot"></span><span class="desk-dot"></span>
+            <span class="desk-extra"><svg class="i"><use href="#i-bubbles"/></svg></span>
+            <span class="desk-time">9:41</span>
           </div>
-          <img src="assets/img/shots/menubar.webp" width="290" height="264" class="menubar-shot" loading="lazy" alt="Airy's menu bar window: free space on Macintosh HD, the last scan's total, and a Run Smart Scan button.">
-        </article>
-        <article class="card">
-          <span class="tile tint-map" aria-hidden="true"><svg class="i"><use href="#i-chip"/></svg></span>
+        </div>
+        <figure class="desk-panel">
+          <img src="assets/img/shots/menubar.webp" width="290" height="264" loading="lazy" alt="Airy's menu bar window: free space on Macintosh HD, the last scan's total, and a Run Smart Scan button.">
+        </figure>
+      </article>
+
+      <div class="facts reveal">
+        <article class="fact">
+          <p class="fact-value"><span data-release="size">4.1 MB</span></p>
           <h3>Native Swift</h3>
-          <p>Written in Swift and SwiftUI for macOS 15 and later. A <span data-release="size">3.5 MB</span> download that feels at home in light and dark.</p>
+          <p>Written in Swift and SwiftUI for macOS 15 and later, as one Universal app for Apple silicon and Intel.</p>
         </article>
-        <article class="card">
-          <span class="tile tint-history" aria-hidden="true"><svg class="i"><use href="#i-eye-off"/></svg></span>
-          <h3>Nothing leaves your Mac</h3>
-          <p>No account, no analytics, no ads. The only network request is the update check, and Airy asks before checking on its own.</p>
+        <article class="fact">
+          <p class="fact-value">0</p>
+          <h3>Accounts, ads or analytics</h3>
+          <p>Nothing leaves your Mac. The only network request is the update check, and Airy asks before checking on its own.</p>
         </article>
-        <article class="card">
-          <span class="tile tint-junk" aria-hidden="true"><svg class="i"><use href="#i-refresh"/></svg></span>
+        <article class="fact">
+          <p class="fact-value"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></p>
           <h3>Signed updates</h3>
           <p>New versions arrive through Sparkle. Every update is signed, and Airy verifies it before unpacking it.</p>
         </article>
@@ -463,8 +511,8 @@
             <button class="copy-btn" type="button" data-copy-from="#shasum-cmd" aria-label="Copy the command">
               <svg class="i i-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="i i-done" aria-hidden="true"><use href="#i-check"/></svg>
             </button>
-            <pre><code><span class="t-prompt">$</span> <span id="shasum-cmd">shasum -a 256 ~/Downloads/<span data-release="dmg">Airy-0.1.0.dmg</span></span>
-<span class="t-ok t-hash" data-release="sha256">03d7487cb0dad38fb6edcc476d7628bf53c0acacfe068da52fe244ec6febad12</span></code></pre>
+            <pre><code><span class="t-prompt">$</span> <span id="shasum-cmd">shasum -a 256 ~/Downloads/<span data-release="dmg">Airy-0.1.1.dmg</span></span>
+<span class="t-ok t-hash" data-release="sha256">52bdc0087bd3e8be33b5cf30715ad12e9c87e5a37da9fee596b701299f29e950</span></code></pre>
           </div>
         </article>
         <article class="verify-card">
@@ -491,19 +539,20 @@
 
       <div class="install-grid reveal">
         <article class="install-card install-primary">
+          <div class="install-sky" aria-hidden="true"><span class="bubble b3"></span><span class="bubble b6"></span><span class="bubble b9"></span></div>
           <div class="install-head">
-            <img src="assets/img/airy-icon.svg" alt="" width="64" height="64">
+            <img src="assets/img/airy-icon.svg" alt="" width="72" height="72">
             <div>
               <h3>Download the app</h3>
-              <p class="install-sub">Airy <span data-release="version">0.1.0</span> · <span data-release="size">3.5 MB</span> · <span data-release="date">December 13, 2026</span></p>
+              <p class="install-sub">Airy <span data-release="version">0.1.1</span> · <span data-release="size">4.1 MB</span> · <span data-release="date">December 14, 2026</span></p>
             </div>
           </div>
-          <a class="btn btn-primary btn-lg btn-block" data-release-href="dmg" href="https://github.com/pinsdev24/airy/releases/download/v0.1.0/Airy-0.1.0.dmg">
-            <svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Download <span data-release="dmg">Airy-0.1.0.dmg</span></span>
+          <a class="btn btn-white btn-lg btn-block" data-release-href="dmg" href="https://github.com/pinsdev24/airy/releases/download/v0.1.1/Airy-0.1.1.dmg">
+            <svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Download <span data-release="dmg">Airy-0.1.1.dmg</span></span>
           </a>
           <p class="install-note">Open the disk image and drag Airy to Applications. Airy keeps itself up to date.</p>
           <p class="links">
-            <a class="link" data-release-href="notes" href="https://github.com/pinsdev24/airy/releases/tag/v0.1.0">Release notes<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="link" data-release-href="notes" href="https://github.com/pinsdev24/airy/releases/tag/v0.1.1">Release notes<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             <a class="link" href="https://github.com/pinsdev24/airy/releases">All releases<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </p>
         </article>
@@ -549,10 +598,11 @@
 
   <!-- FAQ -->
   <section class="section faq" id="faq" aria-labelledby="faq-title">
-    <div class="container container-narrow">
-      <div class="section-head reveal">
+    <div class="container faq-grid">
+      <div class="faq-head reveal">
         <p class="eyebrow">Questions</p>
         <h2 id="faq-title">Good to know.</h2>
+        <p class="section-lede">Something else on your mind? <a href="https://github.com/pinsdev24/airy/issues">Ask on GitHub</a>.</p>
       </div>
       <div class="faq-list reveal">
         <details>
@@ -594,18 +644,24 @@
   <!-- Final call to action -->
   <section class="finale" aria-labelledby="finale-title">
     <div class="hero-sky" aria-hidden="true">
-      <span class="bubble b2"></span><span class="bubble b5"></span><span class="bubble b8"></span><span class="bubble b11"></span><span class="bubble b12"></span>
+      <span class="stars"></span>
+      <span class="sun"></span>
+      <span class="bubble b2"></span><span class="bubble b5"></span><span class="bubble b8"></span><span class="bubble b9"></span><span class="bubble b10"></span>
+      <picture class="clouds clouds-finale">
+        <source srcset="assets/img/scenery/clouds-back-dark.webp" media="(prefers-color-scheme: dark)">
+        <img src="assets/img/scenery/clouds-back.webp" alt="" width="1600" height="620" loading="lazy">
+      </picture>
     </div>
     <div class="finale-inner reveal">
-      <img src="assets/img/airy-icon.svg" alt="" width="88" height="88" class="finale-icon">
+      <img src="assets/img/airy-icon.svg" alt="" width="112" height="112" class="finale-icon">
       <h2 id="finale-title">Ready when you are.</h2>
       <p>Free, open source, and careful with every file.</p>
       <div class="cta">
-        <a class="btn btn-white btn-lg" data-release-href="dmg" href="https://github.com/pinsdev24/airy/releases/download/v0.1.0/Airy-0.1.0.dmg">
-          <svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download for Mac
+        <a class="btn btn-white btn-lg" data-release-href="dmg" href="https://github.com/pinsdev24/airy/releases/download/v0.1.1/Airy-0.1.1.dmg">
+          <svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Download for Mac</span>
         </a>
         <a class="btn btn-glass btn-lg" href="https://github.com/pinsdev24/airy">
-          <svg class="i" aria-hidden="true"><use href="#i-code"/></svg>View the source
+          <svg class="i" aria-hidden="true"><use href="#i-code"/></svg><span>View the source</span>
         </a>
       </div>
     </div>

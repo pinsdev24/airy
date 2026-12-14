@@ -7,9 +7,10 @@ The landing page at <https://pinsdev24.github.io/airy/>. Plain HTML, CSS and a l
 | `index.html` | The page. |
 | `404.html` | Shown by GitHub Pages for any missing path, so its links start at `/airy/`. |
 | `assets/css/site.css` | All styles. Colours follow `Airy/Design/Theme.swift`; light and dark follow the visitor's Mac. |
-| `assets/js/site.js` | Tabs, copy buttons and fade-ins. The page works without it (`noscript.css` shows every tool). |
+| `assets/js/site.js` | The hero's scroll motion, the Smart Scan story, copy buttons and fade-ins. The page works without it (`noscript.css` lays the story out flat). Everything that moves respects Reduce Motion. |
 | `assets/fonts` | Nunito, the wordmark's typeface, self-hosted (SIL Open Font License, see `OFL.txt`). |
 | `assets/img/shots` | Screenshots of Airy with sample data, `NAME.webp` at 1x and `NAME@2x.webp` for Retina. |
+| `assets/img/scenery` | The cloud layers of the sky scenes, light and dark, drawn by `scripts/clouds.html`. |
 
 ## Preview
 
@@ -35,3 +36,5 @@ Then open <http://localhost:8000>.
   ```
 
   Convert the ones the page uses to WebP (`cwebp -q 90`, from `brew install webp`), at full size for `NAME@2x.webp` and half size for `NAME.webp`.
+- **Scenery is drawn, not downloaded.** The clouds in `assets/img/scenery` come from `scripts/clouds.html`, which says how to redraw them. There are no stock photos or third-party images on the page.
+- **Screenshot data stays made-up.** Screenshot mode uses sample apps and file names; real products appear only when they are Apple's own or a developer tool Airy cleans for (Xcode, Homebrew, npm, pip).
