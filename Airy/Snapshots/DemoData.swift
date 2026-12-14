@@ -8,7 +8,8 @@ import Foundation
 ///
 /// Builds a throwaway home folder in the temporary folder with tiny real files, so every item is a real,
 /// verified file, then labels them with realistic sizes. The apps are made-up samples with drawn icons, never
-/// the apps installed on the Mac taking the pictures. Nothing outside the throwaway folder is ever written.
+/// the apps installed on the Mac taking the pictures, and file names avoid real products other than Apple's own
+/// and the developer tools Airy cleans for. Nothing outside the throwaway folder is ever written.
 struct DemoData {
     let home: String
     let storage: AppModel.Storage
@@ -57,9 +58,9 @@ struct DemoData {
         junk += maker.item("Library/Caches/com.apple.Music", 0.31 * gb, .cache, directory: true)
         junk += maker.item(".npm/_cacache", 1.3 * gb, .cache, directory: true, name: "npm cache")
         junk += maker.item("Library/Logs/DiagnosticReports/Xcode-2026-10-02-101523.ips", 2.1 * mb, .log, days: 69)
-        junk += maker.item("Library/Logs/DiagnosticReports/Docker-2026-09-14-083011.ips", 1.4 * mb, .log, days: 87)
-        junk += maker.item("Library/Logs/JetBrains/IntelliJIdea2025.2/idea.log.3", 48 * mb, .log, days: 41)
-        junk += maker.item("Library/Logs/zoom.us/zoom_stdout_stderr.log", 12 * mb, .log, days: 120)
+        junk += maker.item("Library/Logs/DiagnosticReports/Wavelet-2026-09-14-083011.ips", 1.4 * mb, .log, days: 87)
+        junk += maker.item("Library/Logs/Codepine/codepine.log.3", 48 * mb, .log, days: 41)
+        junk += maker.item("Library/Logs/Orbit Chat/orbit-chat.log", 12 * mb, .log, days: 120)
         junk += maker.item("Library/Developer/Xcode/DerivedData/Airy-dkqzbnwhx/Build", 4.2 * gb, .build,
                            directory: true, name: "Airy build data")
         junk += maker.item("Library/Developer/Xcode/DerivedData/Weather-fhwwjelq/Build", 1.8 * gb, .build,
@@ -67,9 +68,9 @@ struct DemoData {
         junk += maker.item("Library/Developer/Xcode/DerivedData/Sandbox-bmaxyzqt/Build", 0.76 * gb, .build,
                            directory: true, name: "Sandbox build data")
         var leftovers: [CleanupTarget] = []
-        leftovers += maker.item("Library/Caches/com.bohemiancoding.sketch3", 1.1 * gb, .cache, directory: true)
-        leftovers += maker.item("Library/Caches/com.evernote.Evernote", 0.48 * gb, .cache, directory: true)
-        leftovers += maker.item("Library/Caches/us.zoom.xos", 0.22 * gb, .cache, directory: true)
+        leftovers += maker.item("Library/Caches/com.lumenframe.Lumenframe", 1.1 * gb, .cache, directory: true)
+        leftovers += maker.item("Library/Caches/com.inkwell.Inkwell", 0.48 * gb, .cache, directory: true)
+        leftovers += maker.item("Library/Caches/com.tidecast.Tidecast", 0.22 * gb, .cache, directory: true)
 
         // Large files across the home folder.
         var large: [CleanupTarget] = []
@@ -81,9 +82,9 @@ struct DemoData {
         large += maker.item("Virtual Machines/Ubuntu 24.04.utm", 12.8 * gb, .large, days: 150, directory: true)
         large += maker.item("Downloads/ubuntu-24.04-desktop-arm64.iso", 3.0 * gb, .large, days: 151)
         large += maker.item("Documents/Projects/dataset-2024.csv", 0.74 * gb, .large, days: 400)
-        large += maker.item("Downloads/Docker.dmg", 1.1 * gb, .installer, days: 64)
-        large += maker.item("Downloads/Figma-125.4.dmg", 0.42 * gb, .installer, days: 41)
-        large += maker.item("Downloads/zoomusInstallerFull.pkg", 0.18 * gb, .installer, days: 92)
+        large += maker.item("Downloads/Pixelfern-3.0.dmg", 1.1 * gb, .installer, days: 64)
+        large += maker.item("Downloads/HarborMail-6.1.dmg", 0.42 * gb, .installer, days: 41)
+        large += maker.item("Downloads/OrbitChatInstaller.pkg", 0.18 * gb, .installer, days: 92)
 
         // Duplicates in Downloads.
         var groups: [DuplicateGroup] = []
@@ -236,12 +237,12 @@ struct DemoData {
         func history() -> [CleanupHistory.Entry] {
             let trash = home + "/.Trash"
             let rows: [(String, ItemKind, Double, String, Double, Bool)] = [
-                ("com.spotify.client", .cache, 2.4 * DemoData.gb, "Library/Caches/com.spotify.client", 0.1, true),
+                ("com.wavelet.Wavelet", .cache, 2.4 * DemoData.gb, "Library/Caches/com.wavelet.Wavelet", 0.1, true),
                 ("Airy build data", .build, 3.9 * DemoData.gb, "Library/Developer/Xcode/DerivedData/Airy-dkqzbnwhx/Build", 0.12, true),
                 ("Homebrew", .cache, 1.6 * DemoData.gb, "Library/Caches/Homebrew", 0.13, true),
-                ("idea.log.2", .log, 44 * DemoData.mb, "Library/Logs/JetBrains/IntelliJIdea2025.2/idea.log.2", 0.14, true),
-                ("Sketch.app", .app, 0.61 * DemoData.gb, "Applications/Sketch.app", 1.2, true),
-                ("com.bohemiancoding.sketch3.plist", .preference, 0.1 * DemoData.mb, "Library/Preferences/com.bohemiancoding.sketch3.plist", 1.2, true),
+                ("codepine.log.2", .log, 44 * DemoData.mb, "Library/Logs/Codepine/codepine.log.2", 0.14, true),
+                ("Lumenframe.app", .app, 0.61 * DemoData.gb, "Applications/Lumenframe.app", 1.2, true),
+                ("com.lumenframe.Lumenframe.plist", .preference, 0.1 * DemoData.mb, "Library/Preferences/com.lumenframe.Lumenframe.plist", 1.2, true),
                 ("macOS Sequoia installer.dmg", .installer, 14.2 * DemoData.gb, "Downloads/macOS Sequoia installer.dmg", 6.4, false),
                 ("Keynote recording.mov", .large, 3.3 * DemoData.gb, "Movies/Keynote recording.mov", 6.5, false),
             ]
@@ -288,12 +289,12 @@ struct DemoData {
                 node("Virtual Machines", 13.1, [node("Virtual Machines/Ubuntu 24.04.utm", 12.8)]),
                 node("Downloads", 11.9, [
                     node("Downloads/Xcode_16.2.xip", 3.2, file: true), node("Downloads/ubuntu-24.04-desktop-arm64.iso", 3.0, file: true),
-                    node("Downloads/Docker.dmg", 1.1, file: true),
+                    node("Downloads/Pixelfern-3.0.dmg", 1.1, file: true),
                 ]),
                 node("Developer", 9.8, [node("Developer/web-app", 5.2), node("Developer/airy", 2.1)]),
                 node("Music", 8.3, [node("Music/Music", 8.3)]),
                 node("Desktop", 4.6),
-                node(".docker", 3.4),
+                node(".cache", 3.4),
             ])
         }
     }

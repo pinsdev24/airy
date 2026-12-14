@@ -45,7 +45,7 @@ final class SnapshotDriver {
             Shot(name: "03-home-scanning", wait: .milliseconds(1800)) { model, demo in
                 model.report = ScanReport()
                 model.runningJob = .smart
-                model.progress = Self.progress("Measuring caches", demo.home + "/Library/Caches/com.spotify.client/Data", 48_213, step: 1)
+                model.progress = Self.progress("Measuring caches", demo.home + "/Library/Caches/com.pixelfern.Pixelfern/Data", 48_213, step: 1)
             },
             Shot(name: "04-home-results") { _, _ in },
             Shot(name: "05-home-results-dark", dark: true) { _, _ in },
