@@ -65,71 +65,64 @@
     });
   });
 
-  // Feature tour tabs, with arrow keys as in the WAI-ARIA tabs pattern.
-  document.querySelectorAll("[data-tabs]").forEach((group) => {
-    const tabs = Array.from(group.querySelectorAll('[role="tab"]'));
-    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
-
-    const select = (index, focus) => {
-      tabs.forEach((tab, i) => {
-        const on = i === index;
-        tab.setAttribute("aria-selected", String(on));
-        tab.tabIndex = on ? 0 : -1;
-        const panel = panels[i];
-        if (!panel) return;
-        if (on) {
-          const wasHidden = panel.hidden;
-          panel.hidden = false;
-          if (wasHidden && !reduceMotion.matches) {
-            panel.classList.remove("is-entering");
-            void panel.offsetWidth; // restart the animation
-            panel.classList.add("is-entering");
-          }
-        } else {
-          panel.hidden = true;
-          panel.classList.remove("is-entering");
-        }
-      });
-      if (focus) {
-        tabs[index].focus();
-        tabs[index].scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
-      }
+  // Hero: the window settles flat as the page scrolls, and the clouds drift at their own pace.
+  const hero = document.querySelector("[data-hero]");
+  if (hero && !reduceMotion.matches) {
+    let ticking = false;
+    const update = () => {
+      const travel = Math.max(1, hero.offsetHeight * 0.55);
+      const progress = Math.min(1, Math.max(0, window.scrollY / travel));
+      hero.style.setProperty("--p", progress.toFixed(4));
+      ticking = false;
     };
+    window.addEventListener("scroll", () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  } else if (hero) {
+    hero.style.setProperty("--p", "1");
+  }
 
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => select(index, false));
-      tab.addEventListener("keydown", (event) => {
-        let next = null;
-        if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % tabs.length;
-        if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + tabs.length) % tabs.length;
-        if (event.key === "Home") next = 0;
-        if (event.key === "End") next = tabs.length - 1;
-        if (next === null) return;
-        event.preventDefault();
-        select(next, true);
+  // Smart Scan story: the step in the middle of the screen picks the picture.
+  const story = document.querySelector("[data-story]");
+  if (story && "IntersectionObserver" in window) {
+    const steps = Array.from(story.querySelectorAll("[data-step]"));
+    const frames = Array.from(story.querySelectorAll("[data-frame]"));
+    const dots = Array.from(story.querySelectorAll(".story-dots span"));
+    const show = (index) => {
+      steps.forEach((step, i) => step.classList.toggle("is-active", i === index));
+      frames.forEach((frame) => frame.classList.toggle("is-active", Number(frame.dataset.frame) === index));
+      dots.forEach((dot, i) => dot.classList.toggle("is-active", i === index));
+    };
+    const watch = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) show(Number(entry.target.dataset.step));
       });
-    });
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    steps.forEach((step) => watch.observe(step));
 
-    // Fetch the other screenshots once the tour is close, so switching never shows an empty frame.
-    if ("IntersectionObserver" in window) {
-      const warm = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        group.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
-        warm.disconnect();
-      }, { rootMargin: "600px 0px" });
-      warm.observe(group);
-    }
-  });
+    // Fetch every frame once the story is close, so a step never shows an empty window.
+    const warm = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      frames.forEach((frame) => { frame.loading = "eager"; });
+      warm.disconnect();
+    }, { rootMargin: "800px 0px" });
+    warm.observe(story);
+  }
 
   // Fade sections in as they arrive.
   const reveals = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window) || reduceMotion.matches) {
-    reveals.forEach((element) => element.classList.add("is-in"));
+    reveals.forEach((element) => element.classList.add("is-visible"));
   } else {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-in");
+        entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });

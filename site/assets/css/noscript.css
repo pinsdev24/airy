@@ -1,5 +1,7 @@
-/* Without JavaScript the tour shows every tool, one after another. */
-.tablist { display: none; }
-.panel[hidden] { display: grid; }
-.panel + .panel { margin-top: 96px; }
-@media (max-width: 900px) { .panel[hidden] { display: grid; } }
+/* Without JavaScript the Smart Scan story shows each step with its own picture. */
+.story-grid { grid-template-columns: 1fr; max-width: 760px; margin: 0 auto; }
+.story-media { display: none; }
+.story-step, .story-step:first-child, .story-step:last-child { min-height: 0; padding: 0; }
+.story-step + .story-step { margin-top: 72px; }
+.story-inline { display: block; margin-top: 32px; }
+.hero { --p: 1; }

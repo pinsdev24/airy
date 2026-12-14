@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+  Draws the website's cloud layers (site/assets/img/scenery/clouds-*.webp). Open it in a browser with these
+  parameters, screenshot the page with a transparent background at 1.5x, and save it as WebP (quality 82):
+
+    clouds-back:        ?w=1600&h=620&lo=0.62&hi=0.16&pow=2.4&n=340&seed=42
+    clouds-front:       ?w=1600&h=300&lo=0.55&hi=0.18&pow=1.6&n=240&rmin=22&rvar=30&rrnd=26&seed=7&fadeh=0.3
+    clouds-back-dark:   the clouds-back parameters with &theme=dark&fluff=30&blur=2.4
+    clouds-front-dark:  the clouds-front parameters with &theme=dark&fluff=30&blur=2.4
+
+  Each cloud is a few hundred shaded circles, back to front, roughened by an SVG turbulence filter.
+  lo and hi place the top of the bank (as a share of the height) in the middle and at the edges.
+-->
+<html><head><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body>
+<script>
+const P = Object.fromEntries(new URLSearchParams(location.search));
+const W = +P.w, H = +P.h, seed0 = +P.seed || 42;
+const dark = P.theme === 'dark';
+const stops = dark
+  ? [['0', '#5468a0'], ['.45', '#3f5289'], ['.8', '#334678'], ['1', '#2a3b6c']]
+  : [['0', '#ffffff'], ['.45', '#f7faff'], ['.8', '#d9e6f8'], ['1', '#b7cbed']];
+const base = P.base || (dark ? '#070e22' : '#ffffff');
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.createElementNS(NS, 'svg');
+svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+svg.innerHTML = `<defs>
+  <radialGradient id="puff" cx="42%" cy="28%" r="72%">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>
+  <filter id="fluff" x="-10%" y="-30%" width="120%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="5" seed="${seed0 % 97}" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="${P.fluff || 36}" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="${P.blur || 1.4}"/>
+  </filter>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="${base}" stop-opacity="0"/><stop offset="1" stop-color="${base}" stop-opacity="1"/>
+  </linearGradient>
+</defs><g id="bank" filter="url(#fluff)"></g><rect x="0" y="${H * (1 - (+P.fadeh || 0.14))}" width="${W}" height="${H * (+P.fadeh || 0.14) + 1}" fill="url(#fade)"/>`;
+document.body.appendChild(svg);
+let s = seed0; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+// ridge: top of the bank. lo = top in the middle (fraction of H), hi = top at the edges, pow = valley shape
+const lo = +P.lo, hi = +P.hi, pw = +P.pow || 2.2;
+const ridge = x => { const t = x / W; const e = Math.pow(Math.min(1, Math.abs(t - 0.5) * 2), pw); return H * (lo + (hi - lo) * e); };
+const g = svg.querySelector('#bank'); const puffs = [];
+const n = +P.n || 260, rmin = +P.rmin || 26, rvar = +P.rvar || 34, rrnd = +P.rrnd || 30;
+for (let i = 0; i < n; i++) {
+  const x = rnd() * (W + 80) - 40, t = ridge(x);
+  const y = t + Math.pow(rnd(), 0.8) * (H - t) * 0.92;
+  const depth = (y - t) / (H + 40 - t);
+  puffs.push({ x, y, r: rmin + (1 - depth) * rvar + rnd() * rrnd });
+}
+puffs.sort((a, b) => a.y - b.y);
+for (let x = -20; x < W + 40; x += 46) puffs.push({ x: x + rnd() * 20, y: H * (0.86 + rnd() * 0.08), r: rmin + rnd() * rrnd });
+for (const p of puffs) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1)); c.setAttribute('r', p.r.toFixed(1)); c.setAttribute('fill', 'url(#puff)'); g.appendChild(c); }
+const b = document.createElementNS(NS, 'rect'); b.setAttribute('x', -20); b.setAttribute('y', H * 0.8); b.setAttribute('width', W + 40); b.setAttribute('height', H * 0.2 + 20); b.setAttribute('fill', stops[1][1]); g.insertBefore(b, g.firstChild);
+</script></body></html>
