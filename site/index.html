@@ -248,7 +248,7 @@
     </div>
   </section>
 
-  <!-- One chapter per tool -->
+  <!-- One row per tool, sides alternating -->
   <section class="section tools" aria-labelledby="tools-title">
     <div class="container">
       <div class="section-head reveal">
@@ -257,10 +257,10 @@
         <p class="section-lede">Every list shows what an item is, where it lives and how much space it frees, before anything moves.</p>
       </div>
 
-      <article class="chapter chapter-junk tint-junk reveal" aria-labelledby="junk-title">
-        <div class="chapter-copy">
+      <article class="feature tint-junk reveal" aria-labelledby="junk-title">
+        <div class="feature-copy">
           <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-trash"/></svg></span>System Junk</p>
-          <h3 id="junk-title">Caches and logs that quietly pile up.</h3>
+          <h3 id="junk-title"><span class="hl">Caches and logs</span> that quietly pile up.</h3>
           <p>Airy measures each app’s cache folder, logs older than 30 days, Xcode build data and the npm cache. A cache that belongs to an open app is skipped until you quit the app.</p>
           <ul class="checks">
             <li>Each cache is labelled with the app it belongs to</li>
@@ -268,42 +268,40 @@
             <li>Logs are only offered once they are a month old</li>
           </ul>
         </div>
-        <figure class="window chapter-shot">
+        <figure class="window feature-shot">
           <picture>
-            <source srcset="assets/img/shots/junk-dark.webp 1180w, assets/img/shots/junk-dark@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" media="(prefers-color-scheme: dark)">
-            <img src="assets/img/shots/junk.webp" srcset="assets/img/shots/junk.webp 1180w, assets/img/shots/junk@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" width="1180" height="754" loading="lazy" decoding="async" alt="System Junk in Airy: caches for Homebrew, npm and several apps, each with its path, age and size.">
+            <source srcset="assets/img/shots/junk-dark.webp 1180w, assets/img/shots/junk-dark@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 36px), 700px" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/shots/junk.webp" srcset="assets/img/shots/junk.webp 1180w, assets/img/shots/junk@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 36px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="System Junk in Airy: caches for Homebrew, npm and several apps, each with its path, age and size.">
           </picture>
         </figure>
       </article>
 
-      <div class="chapter-pair">
-        <article class="chapter chapter-tall chapter-large tint-large reveal" aria-labelledby="large-title">
-          <div class="chapter-copy">
-            <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-doc-clock"/></svg></span>Large &amp; Old Files</p>
-            <h3 id="large-title">Find the big things you forgot.</h3>
-            <p>Files of 100 MB or more, and installers downloaded over a month ago, grouped by kind. Airy looks in your personal folders, never inside Library, Applications, hidden folders or app bundles. Nothing is selected until you pick it.</p>
-          </div>
-          <figure class="window chapter-shot">
-            <img src="assets/img/shots/large.webp" srcset="assets/img/shots/large.webp 1180w, assets/img/shots/large@2x.webp 2360w" sizes="(max-width: 900px) 150vw, 820px" width="1180" height="754" loading="lazy" decoding="async" alt="Large and Old Files in Airy: big files grouped into old installers, videos and archives, none of them selected.">
-          </figure>
-        </article>
+      <article class="feature feature-flip tint-large reveal" aria-labelledby="large-title">
+        <div class="feature-copy">
+          <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-doc-clock"/></svg></span>Large &amp; Old Files</p>
+          <h3 id="large-title"><span class="hl">Find the big things</span> you forgot.</h3>
+          <p>Files of 100 MB or more, and installers downloaded over a month ago, grouped by kind. Airy looks in your personal folders, never inside Library, Applications, hidden folders or app bundles. Nothing is selected until you pick it.</p>
+        </div>
+        <figure class="window feature-shot">
+          <img src="assets/img/shots/large.webp" srcset="assets/img/shots/large.webp 1180w, assets/img/shots/large@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 36px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Large and Old Files in Airy: big files grouped into old installers, videos and archives, none of them selected.">
+        </figure>
+      </article>
 
-        <article class="chapter chapter-tall chapter-dupes tint-dupes reveal" aria-labelledby="dupes-title">
-          <div class="chapter-copy">
-            <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-copies"/></svg></span>Duplicates</p>
-            <h3 id="dupes-title">Keep one. Trash the copies.</h3>
-            <p>Airy compares size, then a quick fingerprint, then a full SHA-256 hash, so only identical files match. The oldest copy is kept, and it must still be intact before any other copy moves.</p>
-          </div>
-          <figure class="window chapter-shot">
-            <img src="assets/img/shots/duplicates.webp" srcset="assets/img/shots/duplicates.webp 1180w, assets/img/shots/duplicates@2x.webp 2360w" sizes="(max-width: 900px) 150vw, 820px" width="1180" height="754" loading="lazy" decoding="async" alt="Duplicates in Airy: groups of identical files in Downloads. In each group the first copy is marked Keep and the other copies can be selected.">
-          </figure>
-        </article>
-      </div>
+      <article class="feature tint-dupes reveal" aria-labelledby="dupes-title">
+        <div class="feature-copy">
+          <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-copies"/></svg></span>Duplicates</p>
+          <h3 id="dupes-title"><span class="hl">Keep one.</span> Trash the copies.</h3>
+          <p>Airy compares size, then a quick fingerprint, then a full SHA-256 hash, so only identical files match. The oldest copy is kept, and it must still be intact before any other copy moves.</p>
+        </div>
+        <figure class="window feature-shot">
+          <img src="assets/img/shots/duplicates.webp" srcset="assets/img/shots/duplicates.webp 1180w, assets/img/shots/duplicates@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 36px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Duplicates in Airy: groups of identical files in Downloads. In each group the first copy is marked Keep and the other copies can be selected.">
+        </figure>
+      </article>
 
-      <article class="chapter chapter-flip chapter-uninstaller tint-uninstaller reveal" aria-labelledby="uninstaller-title">
-        <div class="chapter-copy">
+      <article class="feature feature-flip tint-uninstaller reveal" aria-labelledby="uninstaller-title">
+        <div class="feature-copy">
           <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-app-remove"/></svg></span>Uninstaller</p>
-          <h3 id="uninstaller-title">Remove apps, and everything they leave.</h3>
+          <h3 id="uninstaller-title"><span class="hl">Remove apps,</span> and everything they leave.</h3>
           <p>Each app is listed with its preferences, caches, containers and support files from nine Library folders. Leftovers of apps you already deleted show up too.</p>
           <ul class="checks">
             <li>The files of an open app are left alone</li>
@@ -311,29 +309,29 @@
             <li>The app itself moves last, after its files</li>
           </ul>
         </div>
-        <figure class="window chapter-shot">
+        <figure class="window feature-shot">
           <picture>
-            <source srcset="assets/img/shots/uninstaller-dark.webp 1180w, assets/img/shots/uninstaller-dark@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" media="(prefers-color-scheme: dark)">
-            <img src="assets/img/shots/uninstaller.webp" srcset="assets/img/shots/uninstaller.webp 1180w, assets/img/shots/uninstaller@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" width="1180" height="754" loading="lazy" decoding="async" alt="The Uninstaller in Airy: a list of apps with their sizes. The largest is selected, showing the app and its preferences, caches and other files.">
+            <source srcset="assets/img/shots/uninstaller-dark.webp 1180w, assets/img/shots/uninstaller-dark@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 36px), 700px" media="(prefers-color-scheme: dark)">
+            <img src="assets/img/shots/uninstaller.webp" srcset="assets/img/shots/uninstaller.webp 1180w, assets/img/shots/uninstaller@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 36px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="The Uninstaller in Airy: a list of apps with their sizes. The largest is selected, showing the app and its preferences, caches and other files.">
           </picture>
         </figure>
       </article>
 
-      <article class="chapter chapter-wide chapter-map tint-map reveal" aria-labelledby="map-title">
-        <div class="chapter-copy">
+      <article class="feature tint-map reveal" aria-labelledby="map-title">
+        <div class="feature-copy">
           <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-pie"/></svg></span>Space Map</p>
-          <h3 id="map-title">See where your space went.</h3>
+          <h3 id="map-title"><span class="hl">See where</span> your space went.</h3>
           <p>A map of any folder, three levels deep, biggest first. Click a ring to step inside, or open a file in Finder. Space Map only measures, so exploring is always safe.</p>
         </div>
-        <figure class="window chapter-shot">
-          <img src="assets/img/shots/spacemap-dark.webp" srcset="assets/img/shots/spacemap-dark.webp 1180w, assets/img/shots/spacemap-dark@2x.webp 2360w" sizes="(max-width: 1100px) 110vw, 1040px" width="1180" height="754" loading="lazy" decoding="async" alt="Space Map in Airy: a ring chart of a home folder, with Library, Movies, Pictures and Documents as the largest parts.">
+        <figure class="window window-dark-edge feature-shot">
+          <img src="assets/img/shots/spacemap-dark.webp" srcset="assets/img/shots/spacemap-dark.webp 1180w, assets/img/shots/spacemap-dark@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 36px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="Space Map in Airy: a ring chart of a home folder, with Library, Movies, Pictures and Documents as the largest parts.">
         </figure>
       </article>
 
-      <article class="chapter chapter-history tint-history reveal" aria-labelledby="history-title">
-        <div class="chapter-copy">
+      <article class="feature feature-flip tint-history reveal" aria-labelledby="history-title">
+        <div class="feature-copy">
           <p class="chapter-tool"><span class="tile tile-sm" aria-hidden="true"><svg class="i"><use href="#i-history"/></svg></span>History</p>
-          <h3 id="history-title">Changed your mind? Put it back.</h3>
+          <h3 id="history-title"><span class="hl">Changed your mind?</span> Put it back.</h3>
           <p>Every item Airy moves is recorded: what it was, where it came from and when. While it is still in the Trash, Put Back returns it to where it was.</p>
           <ul class="checks">
             <li>Put Back returns that exact item, not one with the same name</li>
@@ -341,8 +339,8 @@
             <li>Items you have since emptied are marked as such</li>
           </ul>
         </div>
-        <figure class="window chapter-shot">
-          <img src="assets/img/shots/history.webp" srcset="assets/img/shots/history.webp 1180w, assets/img/shots/history@2x.webp 2360w" sizes="(max-width: 900px) 130vw, 900px" width="1180" height="754" loading="lazy" decoding="async" alt="History in Airy: items moved to the Trash over the past week, each with a Put Back button, or marked Emptied once the Trash was emptied.">
+        <figure class="window feature-shot">
+          <img src="assets/img/shots/history.webp" srcset="assets/img/shots/history.webp 1180w, assets/img/shots/history@2x.webp 2360w" sizes="(max-width: 900px) calc(100vw - 36px), 700px" width="1180" height="754" loading="lazy" decoding="async" alt="History in Airy: items moved to the Trash over the past week, each with a Put Back button, or marked Emptied once the Trash was emptied.">
         </figure>
       </article>
 
