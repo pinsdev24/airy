@@ -11,9 +11,11 @@ build: project ## Build the app without signing
 	xcodebuild -project Airy.xcodeproj -scheme Airy -configuration Debug -destination 'platform=macOS' \
 		-derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build
 
-build-release: project ## Build the release configuration without signing, to check it compiles
-	xcodebuild -project Airy.xcodeproj -scheme Airy -configuration Release -destination 'platform=macOS' \
-		-derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build
+build-release: project ## Build the Universal release configuration without signing, and check both architectures
+	xcodebuild -project Airy.xcodeproj -scheme Airy -configuration Release -destination 'generic/platform=macOS' \
+		-derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+		CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build
+	scripts/check-universal.sh build/Build/Products/Release/Airy.app
 
 open: project
 	open Airy.xcodeproj

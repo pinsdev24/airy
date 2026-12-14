@@ -31,7 +31,7 @@ Airy updates itself. Use **Airy > Check for Updates…** to check now.
 
 ## Requirements
 
-macOS 15 Sequoia or later.
+macOS 15 Sequoia or later, on Apple silicon or Intel. Releases are Universal apps.
 
 ## Build from source
 
