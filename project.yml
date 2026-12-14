@@ -23,8 +23,11 @@ settings:
     Debug:
       SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
       ENABLE_HARDENED_RUNTIME: NO
+    # Releases are Universal: native on Apple silicon and Intel Macs.
     Release:
       SWIFT_ACTIVE_COMPILATION_CONDITIONS: ""
+      ARCHS: $(ARCHS_STANDARD)
+      ONLY_ACTIVE_ARCH: NO
 packages:
   CleanerKit:
     path: Packages/CleanerKit
