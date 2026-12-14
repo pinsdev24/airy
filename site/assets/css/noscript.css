@@ -1,0 +1,5 @@
+/* Without JavaScript the tour shows every tool, one after another. */
+.tablist { display: none; }
+.panel[hidden] { display: grid; }
+.panel + .panel { margin-top: 96px; }
+@media (max-width: 900px) { .panel[hidden] { display: grid; } }
